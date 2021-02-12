@@ -20,7 +20,7 @@
 
   最后，向Golang中NIST P256的实现者致敬！
 
-参考：
+**参考**：
 
 [Elliptic Curve Cryptography: a gentle introduction](https://andrea.corbellini.name/2015/05/17/elliptic-curve-cryptography-a-gentle-introduction/)
 
