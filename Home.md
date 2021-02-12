@@ -21,5 +21,7 @@
   最后，向Golang中NIST P256的实现者致敬！
 
 参考：
+
 [Fast prime field elliptic-curve cryptography with 256-bit primes](https://link.springer.com/article/10.1007%2Fs13389-014-0090-x)
+
 [P-256 (secp256r1) Scalar Inversion](https://briansmith.org/ecc-inversion-addition-chains-01#p256_scalar_inversion)
