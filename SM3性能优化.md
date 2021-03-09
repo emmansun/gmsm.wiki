@@ -53,3 +53,6 @@
 SM3的message scheduler有两个显著差别：
 1. Wi+3依赖Wi，所以也和SHA256类似，不能一次生成四个DWORDs，但和SHA256不完全一样。
 1. 比SHA256需要多算4个DWORDs。
+
+Intel 指令参考：
+https://software.intel.com/sites/landingpage/IntrinsicsGuide/
