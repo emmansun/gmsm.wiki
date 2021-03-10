@@ -148,7 +148,7 @@ SM3可以对Wt XOR Wt+4进行并行计算，
 
 # RORXL
 
-这是循环右移，SM3使用循环左移，没看到有ROLXL这样的指令，应该能传入负数来实现，
+这是循环右移，SM3使用循环左移，没看到有ROLXL这样的指令，根据Intel的指令定义，应该能传入负数来实现，
 
     Operation
     IF (OperandSize = 32)
