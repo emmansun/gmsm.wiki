@@ -56,3 +56,8 @@ Go语言的对称加密实现分离了加密模式和Block级别的加密，同�
     ok  	github.com/emmansun/gmsm/sm4_test	18.863s
 
 接下来按模式进行多block并行优化。
+
+# CBC模式解密并行优化
+没有写一个单独的asm函数，偷懒。
+
+    BenchmarkSM4CBCDecrypt1K-6   	  292531	      4103 ns/op	 249.56 MB/s	       0 B/op	       0 allocs/op
