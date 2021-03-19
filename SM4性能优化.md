@@ -61,3 +61,11 @@ Go语言的对称加密实现分离了加密模式和Block级别的加密，同�
 没有写一个单独的asm函数，偷懒。
 
     BenchmarkSM4CBCDecrypt1K-6   	  292531	      4103 ns/op	 249.56 MB/s	       0 B/op	       0 allocs/op
+
+# CTR模式并行优化
+
+    BenchmarkSM4CTR1K-6          	  292522	      4121 ns/op	 247.30 MB/s	       0 B/op	       0 allocs/op
+    BenchmarkSM4CTR8K-6          	   36483	     33203 ns/op	 246.57 MB/s	       0 B/op	       0 allocs/op
+
+# GCM模式优化
+这个先做加密并行优化，GHASH部分优化得慢慢做。
