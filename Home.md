@@ -1,4 +1,6 @@
-中国国家密码管理局商用密码实现及优化系列
+中国国家密码管理局商用密码实现及优化系列。
+
+总体而言，在AMD64架构下，SM2/3的性能已经和主流NIST P256 / SHA 256相差不大了（要是AMD64也实现了SHA指令扩展，那SM3/SHA256的性能差别就会显著扩大）；而SM4，由于CPU指令级别的差距，AES具有无法比拟的性能优势。
 
 * [SM2实现及优化](https://github.com/emmansun/gmsm/wiki/SM2%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
 * [SM3实现及优化](https://github.com/emmansun/gmsm/wiki/SM3%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96)
