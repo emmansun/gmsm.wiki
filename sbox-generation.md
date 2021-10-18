@@ -1,0 +1,1 @@
+[AES SM4 SBOX GEN](https://gist.github.com/emmansun/276941d0bb41445db263c3b977dffe07)
