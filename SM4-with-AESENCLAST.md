@@ -98,3 +98,8 @@ func gen_matrix(lookup [256]byte) (m [8]byte) {
 	return
 }
 ```
+
+# Reference
+* [AES-NI used in SM4](https://github.com/mjosaarinen/sm4ni)
+* [AES 和 SM4 S盒複合域實現方法](https://ppfocus.com/0/ed0cb869b.html)
+* [Advanced Encryption Standard (AES)](https://www.nist.gov/publications/advanced-encryption-standard-aes)
