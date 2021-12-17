@@ -1,5 +1,7 @@
 MFMM=[Montgomery Friendly modules Montgomery Multiplication](https://eprint.iacr.org/2013/816.pdf)
 
+首先NIST P256 / SM2 256 的素数P都是Montgomery Friendly modules。
+
     输入：
     X, Y都是Montgomery数值表示
     X, Y都用64位的字表示：
