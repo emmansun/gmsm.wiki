@@ -124,7 +124,7 @@ acc0, acc1, acc2, acc3, acc4, acc5是64位寄存器
 	ADCS	hlp0, acc3, acc3  // (carry6, acc3) = carry5 + acc3 + L(acc0*p3) + H(acc0*p2)
 	ADC	$0, hlp1, acc0    // acc0 = carry6 + H(acc0*p3)
 
-手上没有arm64环境，只能依赖Travis CI检验代码，但是很慢，效率很低。
+手上没有arm64环境，只能依赖Travis CI检验代码，但是很慢，效率很低，不过改用arm64-graviton后好多了。
 
 
     ======
