@@ -174,7 +174,7 @@ acc0 - H(acc0 * 2^32) >= 0显然。
 	ADCQ acc0, acc4
 	ADCQ $0, acc5
 	SUBQ AX, acc1
-	SUBQ DX, acc2
+	SBBQ DX, acc2
 	SBBQ AX, acc3
 	SBBQ DX, acc4
 	SBBQ $0, acc5
