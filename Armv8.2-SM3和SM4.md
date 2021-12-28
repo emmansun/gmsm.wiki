@@ -7,3 +7,4 @@
 1. [A Quick Guide to Go's Assembler](https://go.dev/doc/asm)
 1. [Golang arm instructions mapping](https://pkg.go.dev/cmd/internal/obj/arm64)
 1. [A C/C++ header file that converts Intel SSE intrinsics to Arm/Aarch64 NEON intrinsics.](https://github.com/DLTcollab/sse2neon)
+1. [asm2go](https://github.com/anonymouse64/asm2go)
