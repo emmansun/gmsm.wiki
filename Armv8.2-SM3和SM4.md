@@ -14,7 +14,7 @@
     PASS
     ok  	github.com/emmansun/gmsm/sm3	5.857s
 
-和CPU指令级别的差距！
+和CPU指令级别的差距基本上是10倍！
 
 找不到相关CPU环境，mark先。
 
