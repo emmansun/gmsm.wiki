@@ -264,3 +264,19 @@ acc0, acc1, acc2, acc3, acc4, acc5是64位寄存器
     T = (acc2, acc1, acc0, acc5, acc4)
 
 ### 第九步，如果T >=p，则返回T - p, 否则返回T。
+
+### aws arm64-graviton2
+    go test -v -short -bench . -run=^$ ./...
+    goos: linux
+    goarch: arm64
+    pkg: github.com/emmansun/gmsm/sm2
+    BenchmarkLessThan32_P256
+    BenchmarkLessThan32_P256-2      	    3698	    279225 ns/op
+    BenchmarkLessThan32_P256SM2
+    BenchmarkLessThan32_P256SM2-2   	    4602	    258525 ns/op
+    BenchmarkMoreThan32_P256
+    BenchmarkMoreThan32_P256-2      	    4365	    274304 ns/op
+    BenchmarkMoreThan32_P256SM2
+    BenchmarkMoreThan32_P256SM2-2   	    4550	    263296 ns/op
+    PASS
+    ok  	github.com/emmansun/gmsm/sm2	4.753s
