@@ -22,7 +22,7 @@ AESE指令相当于：
 1. ShiftRows(State)
 1. SubBytes(State)
 
-所以，如果RoudKey = 0, 那么AESE相当于执行了
+所以，如果RoundKey = 0, 那么AESE相当于执行了
 1. ShiftRows(State)
 1. SubBytes(State)
 
