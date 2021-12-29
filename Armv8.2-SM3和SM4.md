@@ -1,4 +1,5 @@
 ## SM3 arm64 plain asm on arm64-graviton2
+    go test -v -short -bench . -run=^$ ./...
     goos: linux
     goarch: arm64
     pkg: github.com/emmansun/gmsm/sm3
