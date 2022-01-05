@@ -32,13 +32,13 @@ AESE指令相当于：
     goarch: arm64
     pkg: github.com/emmansun/gmsm/sm4
     BenchmarkEncrypt
-    BenchmarkEncrypt-2   	 1738942	       690.0 ns/op	  23.19 MB/s
+    BenchmarkEncrypt-2   	 2145859	       559.1 ns/op	  28.62 MB/s
     BenchmarkDecrypt
-    BenchmarkDecrypt-2   	 1738872	       690.3 ns/op	  23.18 MB/s
+    BenchmarkDecrypt-2   	 2145296	       559.4 ns/op	  28.60 MB/s
     BenchmarkExpand
-    BenchmarkExpand-2    	 2059227	       582.7 ns/op
+    BenchmarkExpand-2    	 2064466	       581.2 ns/op
     PASS
-    ok  	github.com/emmansun/gmsm/sm4	5.595s
+    ok  	github.com/emmansun/gmsm/sm4	5.334s
 ```
 ## Reference
 SM3和SM4 CPU指令实现，找不到相关CPU环境，mark先。
