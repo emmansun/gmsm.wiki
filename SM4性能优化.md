@@ -259,3 +259,5 @@ AES 128的加密代码(amd64)，一轮一个指令搞定，并且一轮可以处
 	AESENCLAST X1, X0
 	MOVUPS X0, 0(DX)
 	RET
+# 使用AVX/AVX2增加并行度？
+//TODO
