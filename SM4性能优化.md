@@ -262,5 +262,5 @@ AES 128的加密代码(amd64)，一轮一个指令搞定，并且一轮可以处
 # 使用AVX2增加并行度？
 done in v0.9.1
 
-# SM4 + GHASH ASM
+# SM4 + GHASH Combined ASM
 //TODO
