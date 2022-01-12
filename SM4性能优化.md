@@ -263,4 +263,4 @@ AES 128的加密代码(amd64)，一轮一个指令搞定，并且一轮可以处
 done in v0.9.1
 
 # SM4 + GHASH Combined ASM
-//TODO
+转到[这里](https://github.com/emmansun/gmsm/wiki/GCM-for-SM4#%E5%8A%A0%E5%AF%86%E5%92%8Cghash%E7%BB%93%E5%90%88asm%E4%BC%98%E5%8C%96)
