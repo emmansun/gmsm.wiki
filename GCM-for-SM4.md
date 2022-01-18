@@ -58,4 +58,4 @@ gcmSm4Enc方法，初步完成AMD64架构非AVX(2)版本开发，正进行更多
 
 **2022年1月18日**
 
-gcmSm4Enc, gcmSm4Dec, 非AVX(2)版本及AVX(2)版本。代码有点臃肿。
+gcmSm4Enc, gcmSm4Dec, 已完成AMD64架构下非AVX(2)版本及AVX(2)版本。代码有点臃肿。
