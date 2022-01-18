@@ -50,9 +50,12 @@ func (g *gcm) counterCrypt(out, in []byte, counter *[gcmBlockSize]byte) {
 ```
 最后再处理和GHASH混合处理。
 
-///2022年1月14日
+**2022年1月14日**
 
 gcmSm4Init方法，已完成AMD64和ARM64开发，为了支持golang1.15.x，不得不放弃使用VMOVQ指令。
 
 gcmSm4Enc方法，初步完成AMD64架构非AVX(2)版本开发，正进行更多测试和优化。
 
+**2022年1月18日**
+
+gcmSm4Enc, gcmSm4Dec, 非AVX(2)版本及AVX(2)版本。代码有点臃肿。
