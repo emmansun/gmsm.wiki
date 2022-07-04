@@ -1,0 +1,1 @@
+[zuc sbox with aesni](https://gist.github.com/emmansun/ae4677d71c75ff8407d5f5b3a884f5d2)
