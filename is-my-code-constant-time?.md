@@ -47,3 +47,7 @@ __INLINE void cpSM2KE_reduction_x2w(BNU_CHUNK_T *r, const BNU_CHUNK_T *a, const 
    return;
 }
 ```
+相对而言，第四步计算tB运算需要实现素数为Order n的montgomery运算:
+1. 纯golang可以通过代码生成。
+1. amd64/arm64，至少需要实现加法，乘法已经有了。
+
