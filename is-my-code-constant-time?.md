@@ -102,3 +102,5 @@ type Curve interface {
 	privateKeyToPublicKey(*PrivateKey) *PublicKey
 }
 ```
+
+其实，sm2 key exchange和[SEC 1, Version 2.0](https://www.secg.org/sec1-v2.pdf), Section 3.4 Elliptic Curve MQV Primitive 描述的方法一样，只是最后求取shared secret方法不同。
