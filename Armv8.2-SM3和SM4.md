@@ -103,14 +103,12 @@ func TestDecodeSM4Codes(t *testing.T) {
 ```
 WORD	$0x0884c0ce       // SM4E V0.S4, V8.S4
 ```
-[3/30/2023] 通过进一步学习和QEMU环境测试，发现不需要进行字节序变换。
+**[3/30/2023] 通过进一步学习和QEMU环境测试，发现不需要进行字节序变换。一下才是正确的！**
 ```
 WORD	$0xcec08408       // SM4E V0.S4, V8.S4
 ```
 
 用指令字的缺点主要是易读性差，另外一个就是不能或不好写宏代码。
-
-可惜没有环境！！！
 
 ## SM3 SM4 指令字生成工具
 [代码](https://gist.github.com/emmansun/a3feef970cdf3ffe5db623f324550950)
