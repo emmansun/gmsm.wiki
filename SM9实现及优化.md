@@ -77,6 +77,9 @@ BenchmarkGfP2SquareU-6   	17728008	        66.35 ns/op	       0 B/op	       0 al
 ## 下一步
 * 参考《New software speed records for cryptographic pairings》使用浮点运算和SIMD实现？
 * [High-Speed Software Implementation of the Optimal Ate Pairing over Barreto–Naehrig Curves](https://eprint.iacr.org/2010/354.pdf)，平方扩域上的运算优化，不过由于他的p选择，有其特殊性。
+* 小步的优化：
+  + gfP2 乘法、平方等的asm实现；
+  + curvePoint/G1 曲线运算add/dobule的进一步优化；
 
 
 
