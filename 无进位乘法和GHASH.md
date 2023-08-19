@@ -4,7 +4,7 @@
 * Optimized Galois-Counter Mode implementation on Intel®
 Architecture 
 Processors
-* Enabling HighPerformance 
+* Enabling High Performance 
 Galois-Counter Mode on Intel®
 Architecture 
 Processors
