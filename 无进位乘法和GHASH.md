@@ -5,6 +5,11 @@
 Cipher Modes of Operation: 
 Galois/Counter Mode (GCM) 
 and GMAC
+* Intel® Carry-Less 
+Multiplication 
+Instruction and its 
+Usage for Computing 
+the GCM Mode
 * Optimized Galois-Counter Mode implementation on Intel®
 Architecture 
 Processors
