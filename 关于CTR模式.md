@@ -4,3 +4,4 @@ CTR模式一般不独立使用，通常会和消息认证模式结合使用。�
 独立的CTR模式，NIST规范中最多只有counter block的一般性说明、安全性要求，标准增长函数等，在绝大多数独立CTR模式实现中counter的位数和block的位数一致：m=b，所以AES和SM4的独立CTR模式的counter都是128位，否则会有互操作问题。
 
 # 参考
+* [RFC 3686](https://datatracker.ietf.org/doc/html/rfc3686)
