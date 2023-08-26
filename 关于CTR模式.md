@@ -6,3 +6,4 @@ CTR模式一般不独立使用，通常会和消息认证模式结合使用。�
 # 参考
 * [NIST 800-38A](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-38a.pdf)
 * [RFC 3686](https://datatracker.ietf.org/doc/html/rfc3686)
+* [What happens if you increment max counter in aes ctr?](https://crypto.stackexchange.com/questions/71195/what-happens-if-you-increment-max-counter-in-aes-ctr/71196#71196)
