@@ -7,7 +7,7 @@ $FF2(X, Y, Z) = (X \land Y) \bigoplus (X \land Z) \bigoplus (Y \land Z)$
 $GG2(X, Y, Z) = (Y \bigoplus Z) \land X \bigoplus Z$
 
 # 应用
-特别是GG2，其等价公式相比原来的公式，因其简单，具有一定的性能优势。  
+特别是GG2，其等价公式相比原来的公式，因其简单，具有一点点性能优势（不明显）。  
 原公式：
 ```asm
 	MOVL     f, y3;                              \
