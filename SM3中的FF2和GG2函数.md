@@ -48,3 +48,9 @@ $GG2(X,Y,Z)$
 = $((\lnot X \land Z) \lor (\lnot X \land Z \land \lnot Y)) \lor ((X \land Y) \lor (X \land Y \land \lnot Z))$  
 = $((X \land Y) \land (1 \lor \lnot Z)) \lor ((\lnot X \land Z) \land (1 \lor \lnot Y))$  
 = $(X \land Y) \lor (\lnot X \land Z)$  
+
+$FF2(X, Y, Z) = (X \land Y) \bigoplus (X \land Z) \bigoplus (Y \land Z)$  
+$(X \land Y) \bigoplus (X \land Z) $  
+= $X \land (Y \bigoplus Z)$  
+= $X \land ((Y \land \lnot Z) \lor (\lnot Y \land Z))$  
+= $(X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)$  
