@@ -54,3 +54,8 @@ $(X \land Y) \bigoplus (X \land Z) $
 = $X \land (Y \bigoplus Z)$  
 = $X \land ((Y \land \lnot Z) \lor (\lnot Y \land Z))$  
 = $(X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)$  
+
+$\lnot((X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y))$  
+= $\lnot(X \land Y \land \lnot Z) \land \lnot(X \land Z \land \lnot Y)$   
+
+
