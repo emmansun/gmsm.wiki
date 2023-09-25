@@ -39,4 +39,4 @@ GG2等价公式初次见于[Intel® Integrated Performance Primitives Cryptograp
 |1|1|1|1|1|1|1|
 
 # 证明
-TODO
+Ask help https://math.stackexchange.com/questions/4775054/how-to-prove-below-two-logic-formulas
