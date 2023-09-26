@@ -67,7 +67,6 @@ $\lnot((X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)) \land (Y \land 
 (Y \land Z) $  
 = $(\lnot X \lor ((\lnot X \land \lnot Z) \lor (Z \land \lnot X)) \lor ((\lnot X \land Y) \lor (\lnot X \land \lnot Y)) \lor (\lnot Z \land \lnot Y) \lor (Z \land Y)) \land (Y \land Z) $  
 = $(\lnot X \lor (\lnot Z \land \lnot Y) \lor (Z \land Y))  \land (Y \land Z)$  
-= $(\lnot X \lor Y) \land (Y \land Z)$   
 = $(Y \land Z)$  
 
 $((X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)) \land (\lnot Y \lor \lnot Z)$   
