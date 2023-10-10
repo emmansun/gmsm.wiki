@@ -26,6 +26,8 @@ AESE指令相当于：
 1. ShiftRows(State)
 1. SubBytes(State)
 
+**使用全0 RoundKey有没有什么副作用？**
+
 ```
     go test -v -short -bench . -run=^$ ./...
     goos: linux
