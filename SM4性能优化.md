@@ -268,3 +268,4 @@ done in v0.9.1
 
 # 相关Wiki/Issue
 * [SM4 with AESENCLAST](https://github.com/emmansun/gmsm/wiki/SM4-with-AESENCLAST)
+* [ARM64 CE](https://github.com/emmansun/gmsm/wiki/Armv8.2-SM3%E5%92%8CSM4)
