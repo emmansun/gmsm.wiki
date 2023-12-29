@@ -11,7 +11,8 @@ prime order elliptic curves, §A.2](https://eprint.iacr.org/2015/1060)。这里�
 ## amd64架构优化
 总体而言，和以前实现相比，变化不大。
 * 基点标量乘法查找表生成，没有重新写生成方法，延用以前的，可以参考[gen_p256_table.go](https://github.com/emmansun/gmsm/blob/go_1.16/sm2/gen_p256_table.go)。
-* 使用**MULX**优化
+* 使用**MULX**优化, 可以参考这个提交 https://github.com/emmansun/gmsm/commit/a0c4a389b8ceea6cbad3ede4eef011b26482b2ad
+* AVX2优化，这里只是SELECT、MOVE等优化，不涉及计算。
 
 ## amd64架构优化
 
