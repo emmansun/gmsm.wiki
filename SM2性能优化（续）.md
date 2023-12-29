@@ -20,7 +20,7 @@ prime order elliptic curves, §A.2](https://eprint.iacr.org/2015/1060)。这里�
 ### amd64架构优化
 * 使用**NEON**指令实现SELECT、MOVE操作，请参考https://github.com/emmansun/gmsm/discussions/134
 
-## SM2签名、验签等算法优化
+## SM2签名、加解密等算法优化
 * 改用```bigmod```代替```big.Int```，请参考[use bigmod and sm2ec instead of math/big and crypto/elliptic](https://github.com/emmansun/gmsm/commit/a45e13d148db20f3068f3069b1cd04e41a121f91)等。
 * 优化签名算法，减少求逆操作。请参考https://github.com/emmansun/gmsm/issues/190
 
