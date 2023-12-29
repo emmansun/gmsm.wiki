@@ -17,7 +17,7 @@ prime order elliptic curves, §A.2](https://eprint.iacr.org/2015/1060)。这里�
 * 使用**MULX**优化, 可以参考这个提交 https://github.com/emmansun/gmsm/commit/a0c4a389b8ceea6cbad3ede4eef011b26482b2ad
 * AVX2优化，这里只是SELECT、MOVE等优化，不涉及计算。
 
-### amd64架构优化
+### arm64架构优化
 * 使用**NEON**指令实现SELECT、MOVE操作，请参考https://github.com/emmansun/gmsm/discussions/134
 
 ## SM2签名、加解密等算法优化
