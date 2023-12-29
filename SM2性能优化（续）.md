@@ -18,6 +18,6 @@ prime order elliptic curves, §A.2](https://eprint.iacr.org/2015/1060)。这里�
 * AVX2优化，这里只是SELECT、MOVE等优化，不涉及计算。
 
 ### amd64架构优化
-* 使用SIMD实现SELECT、MOVE操作
+* 使用NEON指令实现SELECT、MOVE操作，请参考https://github.com/emmansun/gmsm/discussions/134
 
 
