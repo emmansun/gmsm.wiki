@@ -20,4 +20,8 @@ prime order elliptic curves, §A.2](https://eprint.iacr.org/2015/1060)。这里�
 ### amd64架构优化
 * 使用NEON指令实现SELECT、MOVE操作，请参考https://github.com/emmansun/gmsm/discussions/134
 
+## SM2签名、验签等算法优化
+* 改用NAT
+
+
 
