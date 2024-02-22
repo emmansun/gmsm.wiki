@@ -55,7 +55,7 @@ $t_3=t_3 + t_0 \ast p_3$
 乘法: 3  
 加法：10  
 
-使用MULXQ/ADCXQ/ADOXQ:  
+**使用MULXQ/ADCXQ/ADOXQ**:  
 ```asm
   MOVQ t0, DX
   XORQ SI, SI
