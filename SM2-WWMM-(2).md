@@ -620,3 +620,8 @@ vs.
   MOVQ $0x100000000, AX
   MULQ t0
 ```
+**MULX**版本：  
+```asm
+  MOVQ $0x100000000, DX
+  MULXQ t0, AX, DX
+```
