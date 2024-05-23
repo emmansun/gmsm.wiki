@@ -187,5 +187,5 @@ BenchmarkSM4CBCEncrypt1M
 BenchmarkSM4CBCEncrypt1M-6
      100	  10017195 ns/op	 104.68 MB/s	   10489 B/op	       0 allocs/op
 ```
-
+当待加密数据足够长时，SM2加密性能比SM4-CBC要好，只是多用一些内存。
 
