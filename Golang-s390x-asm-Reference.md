@@ -25,7 +25,7 @@ Addressing modes:
 ## Reference
 * https://github.com/golang/go/blob/master/src/cmd/internal/obj/s390x/vector.go
 
-## Element Size
+## Element Size （这一点还没搞清楚）
 * B
 * H
 * F
