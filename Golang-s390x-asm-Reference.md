@@ -34,7 +34,7 @@ Addressing modes:
 
 (以上解释来自Copilot) 
 
-## 算术加减、乘法法
+## 算术加减、乘法
 - VA - Vector Add. 无符号数加法。
 - VAC - Vector Add With Carry. 带进位无符号数加法；相当于3个数加法。
 - VACC - Vector Add Compute Carry. 无符号数加法，计算进位。只有进位结果。
@@ -62,6 +62,10 @@ Addressing modes:
 	VSBIQ   T2, ZER, CAR2, T2
 ```
 
+乘法更复杂。  
+- VML - Vector Multiply Low.
+- VMH - Vector Multiply High.
+- VMAL - Vector Multiply and Add Low. 
 
 
 
