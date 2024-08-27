@@ -9,7 +9,7 @@
 - VADDECUQ，对应s390x的VACCCQ，带进位加，计算进位。 
 - VADDEUQM，对应s390x的VACQ，带进位加，两个数和进位的总和的低128位。
 
-（中间的Q代表位宽）
+（中间的Q代表位宽）  
 所以，两个数相加要同时使用多个指令。下面示例演示 T2||T1||T0 = T1||T0 + RED2||RED1。
 ```asm
 	VADDCUQ  T0, RED1, CAR1       // VACCQ  T0, RED1, CAR1
