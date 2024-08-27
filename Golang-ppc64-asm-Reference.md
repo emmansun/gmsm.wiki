@@ -24,4 +24,7 @@
 - VSUBECUQ，对应s390x的VSBCBIQ，带借位减，计算借位
 - VSUBEUQM，对应s390x的VSBIQ，带借位减，计算结果的低128位。
 
+下面示例演示 T2||TT1||TT0 = T2||T1||T0 - ZERO||PH||PL。T2是借位。  
+```asm
 
+```
