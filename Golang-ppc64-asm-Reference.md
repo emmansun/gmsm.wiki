@@ -11,6 +11,9 @@
 
 （中间的Q代表位宽）
 ### 减法
-
+- VSUBCUQ，对应s390x的VSCBIQ，计算借位
+- VSUBUQM，对应s390x的VSQ，计算两数之差，结果是差值的低128位。
+- VSUBECUQ，对应s390x的VSBCBIQ，带借位减，计算借位
+- VSUBEUQM，对应s390x的VSBIQ，带借位减，计算结果的低128位。
 
 
