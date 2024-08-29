@@ -1,5 +1,6 @@
 # Reference
 - https://golang.google.cn/cmd/internal/obj/ppc64/
+- https://munroesj52.github.io/index.html
 
 # 向量指令
 ## 算术加减、减法
