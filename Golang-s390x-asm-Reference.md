@@ -82,6 +82,6 @@ In other words, VMALH is used for unsigned integer operations, while VMAH is use
 
 https://github.com/emmansun/gmsm/blob/main/internal/sm2ec/p256_asm_s390x.s
 
-进行中，这个需要神兽押阵吗？
+没想到，s390x的普通寄存器竟然比AMD64架构还少！
 
 
