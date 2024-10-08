@@ -10,6 +10,19 @@
 * [SM9实现及优化](https://github.com/emmansun/gmsm/wiki/SM9%E5%AE%9E%E7%8E%B0%E5%8F%8A%E4%BC%98%E5%8C%96)
 * [ZUC实现及优化](https://github.com/emmansun/gmsm/wiki/Efficient-Software-Implementations-of-ZUC)
 
+
+**各算法架构优化表**：
+|       | amd64 | arm64 | ppc64x(*1) | s390x | riscv64 | loong64 |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| SM2      | ✔      | ✔       | ✔       | ✔       | ✘       | ✘       |
+| SM3   | ✔        | ✔       | ✔       | ✔       | ✘       | ✘       |
+| SM4   | ✔        | ✔       | ✔       | ✘       | ✘       | ✘       |
+| SM9   | ✔        | ✔       | ✔       | ✘（*2）   | ✘       | ✘       |
+| ZUC   | ✔        | ✔       | ✔       | ✘       | ✘       | ✘       |
+
+**注1**：ppc64x主要指ppc64le, 因为ppc64没有test/CI环境。  
+**注2**：s390x的SM9优化基于现实需求没有实现。
+
 # 他人对比结果
 
 * [ON THE DESIGN AND PERFORMANCE OF CHINESE OSCCA-APPROVED CRYPTOGRAPHIC ALGORITHMS](https://usercontent.one/wp/promisedu.se/wp-content/uploads/2020/07/ilie2020-design_and_performance_of_chinese_cryptographic_algorithms.pdf)
