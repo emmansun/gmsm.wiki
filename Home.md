@@ -22,7 +22,7 @@
 
 **注1**：ppc64x主要指ppc64le, 因为ppc64没有test/CI环境。  
 **注2**：s390x的SM9优化基于现实需求没有实现。  
-**注3**：loong64的test/CI环境还没有Ready，且loong64和riscv64类似，几乎没有CPU feature可以利用，SIMD/Vector目前在Golang也不支持。
+**注3**：loong64的test/CI环境还没有Ready，且loong64和riscv64类似，几乎没有CPU feature可以利用，SIMD/Vector（LSX/LASX）目前在Golang也不支持(从Golang 1.23.x开始，正在逐步支持)。
 
 # 他人对比结果
 
