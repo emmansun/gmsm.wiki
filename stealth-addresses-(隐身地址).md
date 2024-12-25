@@ -1,0 +1,5 @@
+* [An incomplete guide to stealth addresses](https://vitalik.eth.limo/general/2023/01/20/stealth.html)
+* [隐身地址不完全指南](https://www.chaincatcher.com/article/2086456)
+* [ERC-5564: Stealth Addresses](https://eips.ethereum.org/EIPS/eip-5564#stealth-meta-address-format)
+* [Blockchain Stealth Address Schemes](https://eprint.iacr.org/2020/548.pdf)
+* [Reference Implementation](https://github.com/emmansun/gmsm/blob/blockchain/ecdh/stealth_test.go)
