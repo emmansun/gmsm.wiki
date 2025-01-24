@@ -35,8 +35,3 @@ C语言实现的话，大部分实现都修改、扩展、剪裁自[OpenSSL](htt
 
 ## 不依赖于链接库
 优点在于不需要受限于依赖的链接库，使用方便；缺点可能是重复造轮子。
-
-# 他人对比结果
-
-* [ON THE DESIGN AND PERFORMANCE OF CHINESE OSCCA-APPROVED CRYPTOGRAPHIC ALGORITHMS](https://usercontent.one/wp/promisedu.se/wp-content/uploads/2020/07/ilie2020-design_and_performance_of_chinese_cryptographic_algorithms.pdf)
-* [Performance Evaluation and Comparison of Standard Cryptographic Algorithms and Chinese Cryptographic Algorithms](http://www.diva-portal.se/smash/get/diva2:1332244/FULLTEXT01.pdf)
