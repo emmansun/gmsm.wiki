@@ -21,7 +21,7 @@ $$f = f_0 + f_1 \cdot X + f_2 \cdot X^2 + \ldots + f_{255} \cdot X^{255}$$
 
 $$f(X) = f_0 + f_1X + f_2X^2 + \cdots + f_{255}X^{255} ，其中 f(X) \in \mathbb{R}_q$$  
 
-$$ ↓ $$
+$$ \Downarrow $$
 
 $$ (f_0, f_1, f_2, ..., f_{255}) ∈ ℤ_q^{256} $$  
 
@@ -67,7 +67,7 @@ $$
 v=\begin{bmatrix}
 v_0 \\
 v_1 \\
-⋮ \\
+{\vdots} \\
 v_{k-1}
 \end{bmatrix}
 $$
