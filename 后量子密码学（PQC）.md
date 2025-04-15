@@ -67,9 +67,7 @@ $$
 \begin{bmatrix}
 v_0 \\
 v_1 \\
-. \\
-. \\
-. \\
+⋮ \\
 v_{k-1}
 \end{bmatrix}
 $$
