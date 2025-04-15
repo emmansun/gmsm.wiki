@@ -1,5 +1,3 @@
-[Enough Polynomials and Linear Algebra to Implement Kyber](https://words.filippo.io/dispatches/kyber-math/)
-
 我曾经和一个数学家交谈，试图向他解释椭圆曲线密码学。最后，他突然明白了，说：“哦，那个啊！我想那本书里有一章是讲这个的。你们竟然在这个领域做出了这么大的成就？”
 
 是的，在密码学中，我们最终关注的只是我们使用的通用数学的一小部分。我认为这是好事，因为这有利于良好的工程实践，因为我们需要编写非常擅长特定任务的计算机程序，而这种专注使得我们能够相当熟练地掌握它。
@@ -134,3 +132,6 @@ $$A=\begin{bmatrix}
 请注意，在实际操作中，你并不会真的去对向量或矩阵进行转置操作。转置向量只在点积的左侧使用，就像上面解释的那样。在K-PKE.Encrypt中，转置矩阵 $\hat{A}^T$ 可以通过在`SampleNTT`的输入中反转列和矩阵来预先生成（即，在实际转置之前生成）。实际上，在最初的ML-KEM草案中，关于这一点有一个错误，这个错误可能会通过将 $\hat{A}^T$ 表示为 $\hat{B}$ 来解决，这样可以清楚地表明你实际上并没有进行任何转置操作。
 
 就是这样，这些就是你需要实现ML-KEM所需的线性代数知识！如果你已经理解到这里，那么你已经掌握了所需的全部知识。
+
+# 英文原文
+[Enough Polynomials and Linear Algebra to Implement Kyber](https://words.filippo.io/dispatches/kyber-math/)
