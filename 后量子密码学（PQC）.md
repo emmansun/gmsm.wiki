@@ -98,7 +98,6 @@ $$
 \begin{bmatrix}
 {a_{0,0}}&{a_{0,1}}&{\cdots}&{a_{0,k-1}}\\
 {a_{1,0}}&{a_{1,1}}&{\cdots}&{a_{1,k-1}}\\
-{\vdots}&{\vdots}&{\ddots}&{\vdots}\\
 {a_{k-1,1}}&{a_{k-1,1}}&{\cdots}&{a_{k-1,k-1}}\\
 \end{bmatrix}
 $$
