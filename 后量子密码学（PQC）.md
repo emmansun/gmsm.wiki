@@ -99,8 +99,6 @@ $$\hat{A} \circ \hat{v}=
 {a_{0,0}}&{a_{0,1}}&{\cdots}&{a_{0,2}}\\
 {a_{1,0}}&{a_{1,1}}&{\cdots}&{a_{1,2}}\\
 {a_{2,0}}&{a_{2,1}}&{\cdots}&{a_{2,2}}\\
-\end{bmatrix}
-\circ
-
+\end{bmatrix}\circ
 $$
 
