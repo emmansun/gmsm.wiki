@@ -94,7 +94,7 @@ $$A=\begin{bmatrix}
 
 这里有一个例子，其中 k 等于 3，就像在 ML-KEM-768 中一样。
 
-$$
+```math
 \hat{A} \cdot \hat{v} = 
 \begin{pmatrix}
     \hat{a}_{0,0} & \hat{a}_{0,1} & \hat{a}_{0,2} \\
@@ -112,7 +112,7 @@ $$
     \hat{a}_{1,0}\hat{v}_{0} + \hat{a}_{1,1}\hat{v}_{1} + \hat{a}_{1,2}\hat{v}_{2} \\
     \hat{a}_{2,0}\hat{v}_{0} + \hat{a}_{2,1}\hat{v}_{1} + \hat{a}_{2,2}\hat{v}_{2} \\
 \end{pmatrix}
-$$
+```
 
 
 
