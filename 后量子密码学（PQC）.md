@@ -94,6 +94,27 @@ $$A=\begin{bmatrix}
 
 这里有一个例子，其中 k 等于 3，就像在 ML-KEM-768 中一样。
 
+$$
+\mathbf{A} \cdot \mathbf{v} = 
+\begin{bmatrix}
+a_{0,0} & a_{0,1} & a_{0,2} \\
+a_{1,0} & a_{1,1} & a_{1,2} \\
+a_{2,0} & a_{2,1} & a_{2,2}
+\end{bmatrix}
+\cdot
+\begin{bmatrix}
+v_0 \\
+v_1 \\
+v_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+a_{0,0}v_0 + a_{0,1}v_1 + a_{0,2}v_2 \\
+a_{1,0}v_0 + a_{1,1}v_1 + a_{1,2}v_2 \\
+a_{2,0}v_0 + a_{2,1}v_1 + a_{2,2}v_2
+\end{bmatrix}
+$$
+
 $$\hat{A} \circ \hat{v}
 =
 \begin{bmatrix}
