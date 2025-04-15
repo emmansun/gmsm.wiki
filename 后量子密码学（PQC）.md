@@ -94,7 +94,8 @@ $$A=\begin{bmatrix}
 
 这里有一个例子，其中 k 等于 3，就像在 ML-KEM-768 中一样。
 
-$$\hat{A}\circ\hat{v}
+$$
+\hat{A} \circ \hat{v}
 =
 \begin{bmatrix}
 \hat{a_{0,0}}&\hat{a_{0,1}}&\hat{a_{0,2}}\\
