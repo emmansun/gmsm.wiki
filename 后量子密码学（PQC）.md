@@ -95,13 +95,17 @@ $$A=\begin{bmatrix}
 这里有一个例子，其中 k 等于 3，就像在 ML-KEM-768 中一样。
 
 $$\hat{A} \circ \hat{v}=\begin{bmatrix}
-\frac{x}{y}_{0,0} & a_{0,1} & a_{0,2} \\
+a_{0,0} & a_{0,1} & a_{0,2} \\
 {a_{1,0}}&{a_{1,1}}&{a_{1,2}}\\
 {a_{2,0}}&{a_{2,1}}&{a_{2,2}}
 \end{bmatrix} \circ \begin{bmatrix}
 \hat{v}_0 \\
 \hat{v}_1 \\
 \hat{v}_2
+\end{bmatrix}=\begin{bmatrix}
+{a_{0,0} \hat{v}_0} & a_{0,1} & a_{0,2} \\
+{a_{1,0}}&{a_{1,1}}&{a_{1,2}}\\
+{a_{2,0}}&{a_{2,1}}&{a_{2,2}}
 \end{bmatrix}
 $$
 
