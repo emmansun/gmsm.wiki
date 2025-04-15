@@ -21,7 +21,7 @@ $$f = f_0 + f_1 \cdot X + f_2 \cdot X^2 + \ldots + f_{255} \cdot X^{255}$$
 
 $$f_0 + f_1X + f_2X^2 + \cdots + f_{255}X^{255} \in R_q$$  
 
-$$ \Downarrow $$
+$$ \downarrow $$
 
 $$ (f_0, f_1, f_2, ..., f_{255}) ∈ ℤ_q^{256} $$  
 
