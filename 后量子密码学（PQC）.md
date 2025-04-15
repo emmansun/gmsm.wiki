@@ -100,7 +100,7 @@ $$\hat{A} \circ \hat{v}=
 {a_{1,0}}&{a_{1,1}}&{a_{1,2}}\\
 {a_{2,0}}&{a_{2,1}}&{a_{2,2}}
 \end{bmatrix} \circ \begin{bmatrix}
-v_0 \\
+\hat{v}_0 \\
 v_1 \\
 v_2
 \end{bmatrix}
