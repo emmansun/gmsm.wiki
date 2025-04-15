@@ -27,4 +27,7 @@
 
 对于加法和减法，你进行经典的条件减法。[4]你会发现条件减法在ByteDecode₁₂中也很有用。
 
+乘法结果适合放在一个uint32中。然后你可以选择Montgomery或[Barrett](https://www.nayuki.io/page/barrett-reduction-algorithm)约减算法。我发现Barrett算法更简单，也足够快。（注意，Barrett约减的内积是37位，所以你需要一个uint64的中间值。问我怎么知道的！）你不能使用%，因为除法在硬件中不是总是恒定时间的。
+
+
 
