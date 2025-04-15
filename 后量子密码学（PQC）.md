@@ -21,6 +21,7 @@ $$f = f_0 + f_1 \cdot X + f_2 \cdot X^2 + \ldots + f_{255} \cdot X^{255}$$
 
 $$f(X) = f_0 + f_1X + f_2X^2 + \cdots + f_{255}X^{255} ，其中 f(X) \in \mathbb{R}_q$$  
 <center>↓</center>  
+
 $$ (f_0, f_1, f_2, ..., f_{255}) ∈ ℤ_q^{256} $$  
 
 每个系数都适合放在一个uint16中，所以你可以为多项式编写一个类型，比如[256]uint16。
