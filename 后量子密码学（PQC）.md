@@ -101,3 +101,4 @@ $$\hat{A} \circ \hat{v}=
 {\hat{a}_{2,0}}&{\hat{a}_{2,1}}&{\hat{a}_{2,2}}
 \end{bmatrix}
 $$
+
