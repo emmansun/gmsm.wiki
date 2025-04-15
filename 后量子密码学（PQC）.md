@@ -107,6 +107,7 @@ $$\hat{A} \circ \hat{v} =
 \hat{v}_2
 \end{bmatrix}
 $$
+
 $$
 \begin{bmatrix}
 \hat{a_{0,0}}&\hat{a_{0,1}}&\hat{a_{0,2}}\\
