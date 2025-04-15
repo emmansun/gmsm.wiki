@@ -105,7 +105,7 @@ $$\hat{A} \circ \hat{v} =
 \hat{v}_0 \\
 \hat{v}_1 \\
 \hat{v}_2
-\end{bmatrix}
+\end{bmatrix}=
 \begin{bmatrix}
 \hat{a_{0,0}}&\hat{a_{0,1}}&\hat{a_{0,2}}\\
 \hat{a_{1,0}}&\hat{a_{1,1}}&\hat{a_{1,2}}\\
