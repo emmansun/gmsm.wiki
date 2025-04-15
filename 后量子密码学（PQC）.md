@@ -110,9 +110,9 @@ $$
 
 $$=
 \begin{bmatrix}
-\hat{a_{0,0}}\hat{v}_0+\hat{a_{0,1}}\hat{v}_1\hat{a_{0,2}}\hat{v}_2\\
-\hat{a_{1,0}}\hat{v}_0+\hat{a_{1,1}}\hat{v}_1\hat{a_{1,2}}\hat{v}_2\\
-\hat{a_{2,0}}\hat{v}_0+\hat{a_{2,1}}\hat{v}_1\hat{a_{2,2}}\hat{v}_2\\
+\hat{a_{0,0}}\hat{v}_0 + \hat{a_{0,1}}\hat{v}_1 + \hat{a_{0,2}}\hat{v}_2\\
+\hat{a_{1,0}}\hat{v}_0 + \hat{a_{1,1}}\hat{v}_1 + \hat{a_{1,2}}\hat{v}_2\\
+\hat{a_{2,0}}\hat{v}_0 + \hat{a_{2,1}}\hat{v}_1 + \hat{a_{2,2}}\hat{v}_2\\
 \end{bmatrix}
 $$
 
