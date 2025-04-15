@@ -96,6 +96,9 @@ $$A=\begin{bmatrix}
 
 $$\hat{A} \circ \hat{v}=
 \begin{bmatrix}
+\hat{v}_0 \\
+\hat{v}_1 \\
+\hat{v}_2 \\
 \hat{a}_0 & a_{0,1} & a_{0,2} \\
 {a_{1,0}}&{a_{1,1}}&{a_{1,2}}\\
 {a_{2,0}}&{a_{2,1}}&{a_{2,2}}
