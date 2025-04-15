@@ -105,6 +105,7 @@ $$\hat{A} \circ \hat{v} =
 \hat{v}_0 \\
 \hat{v}_1 \\
 \hat{v}_2
+\end{bmatrix}
 $$
 
 $$
