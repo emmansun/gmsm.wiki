@@ -99,6 +99,7 @@ $$\bf{A}=\begin{bmatrix}
     \hat{a}_{1,0} & \hat{a}_{1,1} & \hat{a}_{1,2} \\
     \hat{a}_{2,0} & \hat{a}_{2,1} & \hat{a}_{2,2} \\
 \end{bmatrix}
+\circ
 \begin{bmatrix}
     \hat{v}_{0} \\
     \hat{v}_{1} \\
@@ -121,6 +122,7 @@ $$\bf{A}=\begin{bmatrix}
 \begin{bmatrix}
     \hat{u}_0 & \hat{u}_1 & \hat{u}_2 \\
 \end{bmatrix}
+\circ
 \begin{bmatrix}
     \hat{v}_{0} \\
     \hat{v}_{1} \\
