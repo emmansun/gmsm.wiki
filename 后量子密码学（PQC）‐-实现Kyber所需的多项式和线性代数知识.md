@@ -121,7 +121,7 @@ $$A=\begin{bmatrix}
 \begin{bmatrix}
     \hat{u}_0 & \hat{u}_1 & \hat{u}_2 \\
 \end{bmatrix}
-\begin{pmatrix}
+\begin{bmatrix}
     \hat{v}_{0} \\
     \hat{v}_{1} \\
     \hat{v}_{2} \\
