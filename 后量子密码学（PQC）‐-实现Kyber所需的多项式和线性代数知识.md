@@ -133,5 +133,16 @@ $$A=\begin{bmatrix}
 
 就是这样，这些就是你需要实现ML-KEM所需的线性代数知识！如果你已经理解到这里，那么你已经掌握了所需的全部知识。
 
+# 附录
+1.有时候，加密工程师会接受数学训练，你能够从他们的工作中看出这一点，因为他们会使用其他人不会使用的技巧来优化事物，或者他们用Sage软件原型化的速度比我理解它们还要快。有时候，他们也是优秀的工程师，我们因此得到了工程问题的数学解决方案，比如Decaf。
+
+2.如何正确地处理椭圆曲线问题本身就是一个复杂的议题，但它涉及到 fiat-crypto（一种密码学原语）、Montgomery域、完整的公式、素数阶曲线或通过Decaf/Ristretto去除共因子、基于字节的API及其明确定义的解码/编码方式，以及压缩点。这就是如何创建 filippo.io/nistec, filippo.io/edwards25519, 和 gitlab.com/yawning/secp256k1-voi 这些资源的方式。
+
+3.数学训练有素的人会正确地指出，多项式和环元素并不是同一回事，就像整数和有限域元素不是同一回事一样。但在本文中，我们将交替使用多项式和环元素这两个术语。
+
+4.条件减法是指你先从一个数中减去q，如果这个减法操作导致了下溢（即结果为负数），你就把q再加回去。对于减法操作，你先把q加到差值上，然后应用条件减法。
+
+5.关于所有这些内容，阅读[Kyber Round 3](https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf?ref=words.filippo.io)提交的“NTT的角色”是一个很好的材料。
+
 # 英文原文
 [Enough Polynomials and Linear Algebra to Implement Kyber](https://words.filippo.io/dispatches/kyber-math/)
