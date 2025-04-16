@@ -17,6 +17,9 @@ NIST在后量子密码学领域进行了多年的研究，最终于2022年批准
 
 通过这些特点和应用场景，ML-KEM在保障数据安全方面发挥了关键作用，特别是在量子计算威胁日益凸显的背景下。
 
+## 实现现状
+- Golang已经实现ML-KEM 768 / ML-KEM 1024，并已在TLS1.3中支持[X25519MLKEM768](https://datatracker.ietf.org/doc/draft-kwiatkowski-tls-ecdhe-mlkem/03/)。
+
 ## 参考
 - [实现Kyber所需的多项式和线性代数知识](https://github.com/emmansun/gmsm/wiki/%E5%AE%9E%E7%8E%B0Kyber%E6%89%80%E9%9C%80%E7%9A%84%E5%A4%9A%E9%A1%B9%E5%BC%8F%E5%92%8C%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9F%A5%E8%AF%86)
 - [NIST FIPS 203](https://doi.org/10.6028/NIST.FIPS.203)
