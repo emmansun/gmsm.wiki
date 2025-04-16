@@ -142,7 +142,7 @@ $$A=\begin{bmatrix}
 
 4.条件减法是指你先从一个数中减去q，如果这个减法操作导致了下溢（即结果为负数），你就把q再加回去。对于减法操作，你先把q加到差值上，然后应用条件减法。
 
-5.关于所有这些内容，阅读[Kyber Round 3](https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf)提交的“NTT的角色”是一个很好的材料。
+5.关于所有这些内容，阅读[Kyber Round 3 submission](https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf)的“NTT的角色”是一个很好的材料。
 
 # 英文原文
 [Enough Polynomials and Linear Algebra to Implement Kyber](https://words.filippo.io/dispatches/kyber-math/)
