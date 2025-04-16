@@ -5,6 +5,9 @@
 * 基于哈希函数：算法通过哈希函数构建签名，不依赖于传统数学难题（如大数分解或椭圆曲线离散对数问题）。
 * 签名大小：Sphincs+生成的签名较大，但公钥和私钥相对较小，适合某些特定场景。
 
+## 应用场景
+适用于需要长期安全性的场景，例如数字证书、代码签名、物联网设备等。
+
 ## 实现现状
 - [BoringSSL](https://github.com/google/boringssl/tree/main/crypto/slhdsa)
 - [OpenSSL](https://github.com/openssl/openssl/blob/master/doc/designs/slh-dsa.md)
