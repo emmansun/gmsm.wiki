@@ -18,7 +18,7 @@ NIST在后量子密码学领域进行了多年的研究，最终于2022年批准
 通过这些特点和应用场景，ML-KEM在保障数据安全方面发挥了关键作用，特别是在量子计算威胁日益凸显的背景下。
 
 ## 实现现状
-注：一下名单并不完整。
+注：以下名单并不完整。
 - [BoringSSL](https://github.com/google/boringssl)，谷歌项目，已经实现ML-KEM 768 / ML-KEM 1024。
 - [SymCrypt](https://github.com/microsoft/SymCrypt)，微软项目。
 - Golang已经实现ML-KEM 768 / ML-KEM 1024，并已在TLS1.3中支持[X25519MLKEM768](https://datatracker.ietf.org/doc/draft-kwiatkowski-tls-ecdhe-mlkem/03/)。
