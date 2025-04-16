@@ -1,4 +1,4 @@
-全称：Stateless Hash-Based Digital Signature Standard。
+全称：Stateless Hash-Based Digital Signature Standard。基于Sphincs+算法。
 
 ## 实现现状
 - [BoringSSL](https://github.com/google/boringssl/tree/main/crypto/slhdsa)
