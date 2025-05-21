@@ -5,7 +5,7 @@
 - [PQClean](https://github.com/PQClean)，一个专注于后量子密码学的开源项目，支持多种后量子算法。
 - [OpenSSL](https://github.com/openssl/openssl/blob/master/doc/designs/ml-dsa.md)。
 - [Go](https://github.com/golang/go), 计划在1.26（2026）版本中实现，主要是因为没有坚实的用例，譬如如何与X509等集成。
-- 本项目
+- 本项目，实现了但还没找到用例。
 
 ## 参考
 - [FIPS 204](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf)
