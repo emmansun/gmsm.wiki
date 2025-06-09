@@ -25,6 +25,7 @@ type RevocationList x509.RevocationList
 Golang 在`x509.Certificate`中引入了新字段(忽略简单字段)：
 ![image](https://github.com/user-attachments/assets/bbf6b2dd-9f48-4811-9415-c10b093122b7)
 
+x509包内有大量对`der`字段的直接访问。  
 这种情况下，在sm509中实现相应功能就显得十分困难！
 
 ### 解决方案
