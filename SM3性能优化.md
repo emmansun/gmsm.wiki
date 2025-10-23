@@ -334,7 +334,7 @@ VEOR XTMP3.B16, XTMP1.B16, XTMP1.B16;         // XTMP1 = XTMP4 XOR (XTMP4 rol 15
 VEOR XTMP1.B16, XTMP0.B16, XTMP1.B16;         // XTMP1 = {W[3], W[2], W[1], W[0]}
 ```
 
-龙芯LSX版，目前Go语言没有`VEXTRINS.W`指令，需要两个`VMOVQ`指令通过GR中转。
+龙芯LSX版，目前Go语言没有`VEXTRINS.W`，`VEXTRINS.D`指令，需要两个`VMOVQ`指令通过GR中转。
 ```asm
 	VSHUF4IW $0x90, XWORD1, XTMP0    \
 	VMOVQ XWORD0.W[3], AX            \
