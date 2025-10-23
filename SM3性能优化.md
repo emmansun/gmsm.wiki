@@ -349,8 +349,8 @@ VEOR XTMP1.B16, XTMP0.B16, XTMP1.B16;         // XTMP1 = {W[3], W[2], W[1], W[0]
 	VMOVQ XWORD1.W[3], AX            \
 	VMOVQ AX, XTMP1.W[0]             \ // XTMP1 =  W[-9] = {w10,w9,w8,w7}
 	VXORV XWORD0, XTMP1, XTMP1       \ // XTMP1 = W[-9] ^ W[-16]
-	VSHUF4IW $0x39, XWORD3, XTMP3    \ // XTMP3 = W[-3] {w12,w15,w14,w13}
-	VROTRW $(32-15), XTMP3, XTMP2    \ // XTMP2 = W[-3] rol 15 {xxBA}
+	VSHUF4IW $0x39, XWORD3, XTMP5    \ // XTMP5 = W[-3] {w12,w15,w14,w13}
+	VROTRW $(32-15), XTMP5, XTMP2    \ // XTMP2 = W[-3] rol 15 {xxBA}
 	VXORV XTMP1, XTMP2, XTMP2        \ // XTMP2 = x = W[-9] ^ W[-16] ^ (W[-3] rol 15)
 	\ // P1
 	VROTRW $(32-15), XTMP2, XTMP4   \ // XTMP4 = x rol 15 {xxBA}
@@ -360,10 +360,9 @@ VEOR XTMP1.B16, XTMP0.B16, XTMP1.B16;         // XTMP1 = {W[3], W[2], W[1], W[0]
 	\ // First 2 words message schedule result
 	VXORV XTMP4, XTMP0, XTMP2       \ // XTMP2 = p1(x) ^ (W[-6] ^ (W[-13] rol 7))
 	\ // // Prepare P1 parameters
-	VSHUF4IW $0x39, XWORD3, XTMP3   \
 	VMOVQ XTMP2.W[0], AX            \
-	VMOVQ AX, XTMP3.W[3]            \ // XTMP3 = W[-3] {W[0],w15, w14, w13}
-	VROTRW $(32-15), XTMP3, XTMP4   \ // XTMP4 = W[-3] rol 15 {DCBA}
+	VMOVQ AX, XTMP5.W[3]            \ // XTMP5 = W[-3] {W[0],w15, w14, w13}
+	VROTRW $(32-15), XTMP5, XTMP4   \ // XTMP4 = W[-3] rol 15 {DCBA}
 	VXORV XTMP1, XTMP4, XTMP4       \ // XTMP4 = x = W[-9] ^ W[-16] ^ (W[-3] rol 15)
 	\ // P1
 	VROTRW $(32-15), XTMP4, XTMP3   \
