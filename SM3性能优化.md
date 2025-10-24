@@ -371,6 +371,7 @@ VEOR XTMP1.B16, XTMP0.B16, XTMP1.B16;         // XTMP1 = {W[3], W[2], W[1], W[0]
 	\ // 4 words message schedule result
 	VXORV XTMP1, XTMP0, XTMP1
 ```
+注：看起来**loong64**还是缺乏向量拼接的指令，类似`arm64`的`VEXT`以及`amd64`的`VPALIGNR`.
 
 由于要算**52**个DWORDs，所以
 
