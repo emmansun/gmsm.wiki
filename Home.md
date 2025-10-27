@@ -23,7 +23,7 @@
 **注1**：ppc64x主要指ppc64le, 因为ppc64没有test/CI环境。  
 **注2**：s390x的SM9优化基于现实需求没有实现。  
 **注3**：riscv64的SM2优化需要Zbb (Bitmanip), M (Multiply/Divide)。  
-**注4**：loong64的SIMD支持（LSX/LASX），需要golang 1.25+，所以LSX/LASX支持将在以后版本发布。
+**注4**：loong64的SIMD支持（LSX/LASX），需要golang 1.25+，所以LSX/LASX支持将在以后版本发布(代码实现可以参考https://github.com/emmansun/gmsm/tree/loong64)。
 
 # 实现策略
 ## 算法用C语言实现，其它语言使用链接库绑定实现
