@@ -620,7 +620,7 @@ STATE先逆ShiftRows, 再ShiftRows回到初始STATE。
 * [Advanced Encryption Standard (AES)](https://www.nist.gov/publications/advanced-encryption-standard-aes)
 * [aes和sm4s盒复合域实现方法](http://zongyue.top:8090/archives/aes%E5%92%8Csm4s%E7%9B%92%E5%A4%8D%E5%90%88%E5%9F%9F%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95)
 * [A Very Compact S-box for AES](https://www.iacr.org/archive/ches2005/032.pdf)
-* [A very pact Rijndael S-box](https://calhoun.nps.edu/bitstream/handle/10945/791/NPS-MA-04-001.pdf?sequence=1&isAllowed=y
+* [A very pact Rijndael S-box](https://calhoun.nps.edu/bitstream/handle/10945/791/NPS-MA-04-001.pdf?sequence=1&isAllowed=y)
 
 # AI
 在AI的探索下，终于获得了答案（虽然理论上不太懂）
