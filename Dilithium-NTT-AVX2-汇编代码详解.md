@@ -1,4 +1,4 @@
-# Dilithium NTT AVX2 汇编代码详解
+# Dilithium NTT AVX2 汇编代码详解（修订版）
 
 ## 整体结构
 
@@ -27,8 +27,8 @@
 |------|------|--------|
 | `l` | 低索引系数寄存器（even） | - |
 | `h` | 高索引系数寄存器（odd） | - |
-| `zl0,zl1` | 用于乘h的QINV表索引 | 1, 1 |
-| `zh0,zh1` | 用于乘h的ZETAS表索引 | 2, 2 |
+| `zl0,zl1` | ZETAS_QINV表的索引（%ymm1） | 1, 1 |
+| `zh0,zh1` | ZETAS表的索引（%ymm2） | 2, 2 |
 
 ### 蝶形运算数学原理
 
@@ -39,17 +39,27 @@ NTT蝶形运算：
   new_h = l - t
 ```
 
+### 寄存器用途
+
+| 寄存器 | 内容 |
+|--------|------|
+| `%ymm0` | Q（模数） |
+| `%ymm1` | ZETAS_QINV表指针 |
+| `%ymm2` | ZETAS表指针 |
+
 ### 代码逐行解析
 
-#### 第一步：计算 h * ZETAS_QINV
+#### 第一步：计算 h * zeta_qinv
 
 ```asm
-# 目的：计算 h * zeta 的低32位部分，用于Montgomery约简
-
-vpmuldq     %ymm\zl0, %ymm\h, %ymm13    # ymm13 = h[偶] * ZETAS_QINV[偶]
+vpmuldq     %ymm\zl0, %ymm\h, %ymm13    # ymm13 = h[偶] * zeta_qinv[偶]
 vmovshdup   %ymm\h, %ymm12              # 复制h的奇数元素
-vpmuldq     %ymm\zl1, %ymm12, %ymm14    # ymm14 = h[奇] * ZETAS_QINV[奇]
+vpmuldq     %ymm\zl1, %ymm12, %ymm14    # ymm14 = h[奇] * zeta_qinv[奇]
 ```
+
+**目的**：计算 `h * zeta_qinv`，其中 `zeta_qinv = zeta * QINV`
+
+这是Montgomery约简的预计算部分。由于 `h * zeta_qinv = h * zeta * QINV = x * QINV`，而 `x * QINV mod 2^32` 正是Montgomery约简中需要的 `m` 值。
 
 **YMM寄存器布局（8个32位元素）：**
 
@@ -65,70 +75,122 @@ vpmuldq 只乘偶数位置的64位块：
        作为64位有符号整数相乘
 ```
 
-#### 第二步：计算 h * ZETAS
+#### 第二步：计算 h * zeta
 
 ```asm
-# 目的：计算 h * zeta 的高32位部分
-
-vpmuldq     %ymm\zh0, %ymm\h, %ymm\h    # h = h[偶] * ZETAS[偶]
-vpmuldq     %ymm\zh1, %ymm12, %ymm12    # ymm12 = h[奇] * ZETAS[奇]
+vpmuldq     %ymm\zh0, %ymm\h, %ymm\h    # h = h[偶] * zeta[偶]
+vpmuldq     %ymm\zh1, %ymm12, %ymm12    # ymm12 = h[奇] * zeta[奇]
 ```
 
-#### 第三步：Montgomery约简
+**目的**：计算 `h * zeta`，得到乘积 x = h * zeta
+
+此时：
+- `%ymm\h` = h * zeta（偶数索引乘积，64位）
+- `%ymm12` = h * zeta（奇数索引乘积，64位）
+
+#### 第三步：计算 (h * zeta_qinv mod 2^32) * Q
 
 ```asm
-# 目的：计算 m = (h*zeta_low) * QINV，然后 m * Q
-
-vpmuldq     %ymm0, %ymm13, %ymm13       # ymm13 = ymm13 * QINV（%ymm0存QINV）
-vpmuldq     %ymm0, %ymm14, %ymm14       # ymm14 = ymm14 * QINV
+vpmuldq     %ymm0, %ymm13, %ymm13       # ymm13 = ymm13 * Q
+vpmuldq     %ymm0, %ymm14, %ymm14       # ymm14 = ymm14 * Q
 ```
 
-**Montgomery约简原理：**
+**目的**：计算 `(h * zeta_qinv mod 2^32) * Q`
+
+由于 `%ymm0` 存储的是 **Q**（不是QINV），这一步计算的是：
+- `(h * zeta_qinv mod 2^32) * Q = m * Q mod 2^32`
+
+**Montgomery约简原理对比：**
 
 ```
-输入: x = h * zeta (64位乘积)
-输出: x * 2^(-32) mod Q
+传统Montgomery约简：
+  输入: x = h * zeta
+  步骤1: m = (x mod 2^32) * QINV mod 2^32
+  步骤2: result = (x + m*Q) >> 32
 
-步骤:
-1. m = (x mod 2^32) * QINV mod 2^32
-2. result = (x + m*Q) / 2^32
+Dilithium优化（预计算 zeta_qinv = zeta * QINV）：
+  步骤1: h * zeta_qinv = x * QINV
+  步骤2: h * zeta = x（得到x）
+  步骤3: (h * zeta_qinv mod 2^32) * Q = m * Q
+  步骤6: (x >> 32) + (m*Q >> 32) = (x + m*Q) >> 32
 ```
 
-#### 第四步：合并结果
+**第二步和第三步的区别：**
+
+| 步骤 | 计算 | 得到什么 |
+|------|------|---------|
+| 第二步 | `h * zeta` | x（乘积本身） |
+| 第三步 | `(h * zeta_qinv mod 2^32) * Q` | m*Q（Montgomery校正项） |
+
+#### 第四步：提取并合并 h*zeta 的高32位
 
 ```asm
-vmovshdup   %ymm\h, %ymm\h              # 提取h的高32位（相当于>>32）
-vpblendd    $0xAA, %ymm12, %ymm\h, %ymm\h  # 混合偶数和奇数结果
+vmovshdup   %ymm\h, %ymm\h              # 提取h*zeta的高32位
+vpblendd    $0xAA, %ymm12, %ymm\h, %ymm\h
 ```
 
-**vpblendd $0xAA 的作用：**
+**vmovshdup的作用**：
+
+```
+64位乘积布局（每个64位块）：
+[低32位, 高32位]
+
+vmovshdup 提取高32位（相当于 >> 32）：
+h（原）= [h*z偶低, h*z偶高, h*z偶低, h*z偶高, ...]
+h（后）= [h*z偶高, h*z偶高, h*z偶高, h*z偶高, ...]
+
+ymm12（后）= [h*z奇高, h*z奇高, h*z奇高, h*z奇高, ...]
+```
+
+**vpblendd $0xAA 的作用**：
 
 ```
 $0xAA = 0b10101010
 
-选择掩码：
+选择掩码（1=从ymm12取，0=从h取）：
 位:     7  6  5  4  3  2  1  0
         1  0  1  0  1  0  1  0
-        
-结果 = [h[0], ymm12[1], h[2], ymm12[3], h[4], ymm12[5], h[6], ymm12[7]]
+
+结果 = [h*z偶高, h*z奇高, h*z偶高, h*z奇高, h*z偶高, h*z奇高, h*z偶高, h*z奇高]
+     = h*zeta 的 8 个高32位
+     = (h * zeta) >> 32
 ```
 
-#### 第五步：计算蝶形结果
+#### 第五步：计算蝶形结果的中间值
 
 ```asm
-vpsubd      %ymm\h, %ymm\l, %ymm12      # ymm12 = l - t (临时存储)
-vpaddd      %ymm\h, %ymm\l, %ymm\l      # l = l + t (新的even)
+vpsubd      %ymm\h, %ymm\l, %ymm12      # ymm12 = l - (h*z >> 32)
+vpaddd      %ymm\h, %ymm\l, %ymm\l      # l = l + (h*z >> 32)
 ```
+
+**注意**：这里使用的是 `(h*z >> 32)`，还不是完整的Montgomery约简结果。
 
 #### 第六步：完成Montgomery约简
 
 ```asm
-vmovshdup   %ymm13, %ymm13              # 提取高32位
+vmovshdup   %ymm13, %ymm13              # 提取(m*Q)的高32位
 vpblendd    $0xAA, %ymm14, %ymm13, %ymm13  # 合并
 
-vpaddd      %ymm13, %ymm12, %ymm\h      # h = (l-t) + montgomery_correction
-vpsubd      %ymm13, %ymm\l, %ymm\l      # l = (l+t) - montgomery_correction
+vpaddd      %ymm13, %ymm12, %ymm\h      # h = (l - x>>32) + (m*Q>>32)
+vpsubd      %ymm13, %ymm\l, %ymm\l      # l = (l + x>>32) - (m*Q>>32)
 .endm
+```
+
+**完整计算**：
+
+```
+Montgomery约简结果 = (x + m*Q) >> 32
+                   = (x >> 32) + (m*Q >> 32)
+
+蝶形运算：
+  t = (h * zeta) mod Q = Montgomery约简结果
+  new_l = l + t
+  new_h = l - t
+
+展开后：
+  new_l = l + (x>>32) + (m*Q>>32)
+  new_h = l - (x>>32) - (m*Q>>32)
+       = (l - x>>32) + (m*Q>>32)  （注意符号）
 ```
 
 ---
@@ -143,15 +205,12 @@ vpsubd      %ymm13, %ymm\l, %ymm\l      # l = (l+t) - montgomery_correction
 
 处理NTT的前两层，参数`off`是偏移量（0, 1, 2, 3）。
 
-### Level 0 结构
+### 基本单位
 
 ```
-多项式索引配对（距离128）：
-[0] ←→ [128]   [1] ←→ [129]   ...   [127] ←→ [255]
-
-数据加载方式（off=0时）：
-YMM4 = [0,  32, 64, 96, 128, 160, 192, 224]    ← 偶数索引
-YMM8 = [128,160,192,224,256,288,320,352]       ← 奇数索引（距离128）
+YMM寄存器 = 256位 = 32字节 = 8个int32（每个int32占4字节）
+偏移量单位 = 字节
+系数索引 = 字节偏移 / 4
 ```
 
 ### Level 0 代码
@@ -161,15 +220,15 @@ YMM8 = [128,160,192,224,256,288,320,352]       ← 奇数索引（距离128）
 vpbroadcastd    (_ZETAS_QINV+1)*4(%rsi), %ymm1   # 广播zeta[1]的QINV值
 vpbroadcastd    (_ZETAS+1)*4(%rsi), %ymm2        # 广播zeta[1]
 
-# 加载8个YMM寄存器，每个间隔32字节
-vmovdqa         0+32*\off(%rdi), %ymm4      # 系数 0-7
-vmovdqa         128+32*\off(%rdi), %ymm5    # 系数 32-39
-vmovdqa         256+32*\off(%rdi), %ymm6    # 系数 64-71
-vmovdqa         384+32*\off(%rdi), %ymm7    # 系数 96-103
-vmovdqa         512+32*\off(%rdi), %ymm8    # 系数 128-135 (配对距离128)
-vmovdqa         640+32*\off(%rdi), %ymm9
-vmovdqa         768+32*\off(%rdi), %ymm10
-vmovdqa         896+32*\off(%rdi), %ymm11
+# 加载8个YMM寄存器
+vmovdqa         0+32*\off(%rdi), %ymm4      # 偏移 0+32*off 字节
+vmovdqa         128+32*\off(%rdi), %ymm5    # 偏移 128+32*off 字节
+vmovdqa         256+32*\off(%rdi), %ymm6    # 偏移 256+32*off 字节
+vmovdqa         384+32*\off(%rdi), %ymm7    # 偏移 384+32*off 字节
+vmovdqa         512+32*\off(%rdi), %ymm8    # 偏移 512+32*off 字节
+vmovdqa         640+32*\off(%rdi), %ymm9    # 偏移 640+32*off 字节
+vmovdqa         768+32*\off(%rdi), %ymm10   # 偏移 768+32*off 字节
+vmovdqa         896+32*\off(%rdi), %ymm11   # 偏移 896+32*off 字节
 
 butterfly       4, 8    # 蝶形运算：YMM4和YMM8
 butterfly       5, 9
@@ -177,16 +236,104 @@ butterfly       6, 10
 butterfly       7, 11
 ```
 
-**内存布局图：**
+### off=0 时的精确加载
+
+| 寄存器 | 字节偏移 | 字节范围 | 系数索引范围 |
+|--------|---------|---------|-------------|
+| YMM4 | 0 | 0-31 | **0-7** |
+| YMM5 | 128 | 128-159 | **32-39** |
+| YMM6 | 256 | 256-287 | **64-71** |
+| YMM7 | 384 | 384-415 | **96-103** |
+| YMM8 | 512 | 512-543 | **128-135** |
+| YMM9 | 640 | 640-671 | **160-167** |
+| YMM10 | 768 | 768-799 | **192-199** |
+| YMM11 | 896 | 896-927 | **224-231** |
+
+**每个YMM加载的是8个连续的系数：**
 
 ```
-偏移量off=0时的内存访问：
-地址:     0    128   256   384   512   640   768   896
-          │     │     │     │     │     │     │     │
-          ▼     ▼     ▼     ▼     ▼     ▼     ▼     ▼
-         Y4    Y5    Y6    Y7    Y8    Y9   Y10   Y11
-          │                       │
-          └───── 配对距离128 ─────┘
+YMM4 = [系数0, 系数1, 系数2, 系数3, 系数4, 系数5, 系数6, 系数7]
+YMM8 = [系数128, 系数129, 系数130, 系数131, 系数132, 系数133, 系数134, 系数135]
+```
+
+### off=1 时的精确加载
+
+| 寄存器 | 字节偏移 | 系数索引范围 |
+|--------|---------|-------------|
+| YMM4 | 32 | **8-15** |
+| YMM5 | 160 | **40-47** |
+| YMM6 | 288 | **72-79** |
+| YMM7 | 416 | **104-111** |
+| YMM8 | 544 | **136-143** |
+| YMM9 | 672 | **168-175** |
+| YMM10 | 800 | **200-207** |
+| YMM11 | 928 | **232-239** |
+
+### Level 0 配对关系
+
+```
+butterfly(4, 8): YMM4 和 YMM8 配对
+
+off=0: 系数 [0-7]   ←→ 系数 [128-135]   (距离128)
+off=1: 系数 [8-15]  ←→ 系数 [136-143]   (距离128)
+off=2: 系数 [16-23] ←→ 系数 [144-151]   (距离128)
+off=3: 系数 [24-31] ←→ 系数 [152-159]   (距离128)
+
+butterfly(5, 9): YMM5 和 YMM9 配对
+
+off=0: 系数 [32-39]  ←→ 系数 [160-167]  (距离128)
+off=1: 系数 [40-47]  ←→ 系数 [168-175]  (距离128)
+off=2: 系数 [48-55]  ←→ 系数 [176-183]  (距离128)
+off=3: 系数 [56-63]  ←→ 系数 [184-191]  (距离128)
+
+butterfly(6, 10): YMM6 和 YMM10 配对
+
+off=0: 系数 [64-71]  ←→ 系数 [192-199]  (距离128)
+...
+
+butterfly(7, 11): YMM7 和 YMM11 配对
+
+off=0: 系数 [96-103] ←→ 系数 [224-231]  (距离128)
+...
+```
+
+### 内存布局图
+
+```
+多项式系数在内存中的布局（256个int32，共1024字节）：
+
+字节偏移:  0    32   64   96   128  160  192  224  256  288  ...
+           │    │    │    │    │    │    │    │    │    │
+           ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼
+系数索引:  0-7  8-15 16-23 24-31 32-39 40-47 48-55 56-63 64-71 72-79 ...
+           │                              │
+           └─── YMM4 (off=0) ─────────────┘
+           
+                    │                              │
+                    └─── YMM5 (off=0) ─────────────┘
+                    
+                                                     │
+                                                     ...
+                                                     
+           512  544  576  608  640  672  704  736  768  800  ...
+           │    │    │    │    │    │    │    │    │    │
+           ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼    ▼
+系数索引: 128-135 ...                      160-167 ...
+           │                              │
+           └─── YMM8 (off=0) ─────────────┘
+           
+                    │                              │
+                    └─── YMM9 (off=0) ─────────────┘
+
+Level 0 配对示意 (off=0):
+           
+           YMM4: [0-7]                      YMM8: [128-135]
+                 │                               │
+                 └─────── 配对距离128 ───────────┘
+                 
+           YMM5: [32-39]                     YMM9: [160-167]
+                 │                               │
+                 └─────── 配对距离128 ───────────┘
 ```
 
 ### Level 1 结构
@@ -211,14 +358,20 @@ butterfly       8, 10
 butterfly       9, 11
 ```
 
-**配对变化图：**
+**Level 1 配对示意 (off=0)：**
 
 ```
-Level 0后数据重排，Level 1配对：
-Y4 ─┬─ Y6 (距离64)
-Y5 ─┼─ Y7
-Y8 ─┼─ Y10
-Y9 ─┴─ Y11
+butterfly(4, 6): 
+  YMM4: [0-7]    ←→  YMM6: [64-71]    (距离64)
+  
+butterfly(5, 7):
+  YMM5: [32-39]  ←→  YMM7: [96-103]  (距离64)
+  
+butterfly(8, 10):
+  YMM8: [128-135] ←→  YMM10: [192-199]  (距离64)
+  
+butterfly(9, 11):
+  YMM9: [160-167] ←→  YMM11: [224-231]  (距离64)
 ```
 
 ---
@@ -385,20 +538,46 @@ qdata表:
 
 ## 6. 总结
 
-| 组件 | 功能 | 关键点 |
-|------|------|--------|
-| `butterfly` | 蝶形运算 | Montgomery约简内联 |
-| `levels0t1` | Level 0-1 | 广播zeta，简单配对 |
-| `levels2t7` | Level 2-7 | 需要shuffle重排 |
-| `shuffle*` | 数据重排 | 为下一层准备配对 |
-| 双表设计 | ZETAS + ZETAS_QINV | 预计算优化 |
+### butterfly宏执行流程
 
-**核心设计思想：**
+```
+输入: l (even系数), h (odd系数), zeta
 
-1. **预计算优化**：将 `zeta * QINV` 提前计算好存储，减少运行时的乘法次数
-2. **宏抽象**：通过宏封装复杂操作，提高代码可读性
-3. **分层处理**：Level 0-1 简单配对，Level 2-7 需要数据重排
-4. **向量化**：充分利用AVX2的256位寄存器，每次处理8个系数
+步骤1: 计算 h * zeta_qinv（用于Montgomery约简）
+       ymm13 = h[偶] * zeta_qinv[偶]
+       ymm14 = h[奇] * zeta_qinv[奇]
+
+步骤2: 计算 h * zeta = x（乘积本身）
+       h = h[偶] * zeta[偶]
+       ymm12 = h[奇] * zeta[奇]
+
+步骤3: 计算 (h * zeta_qinv mod 2^32) * Q = m * Q
+       ymm13 = ymm13 * Q
+       ymm14 = ymm14 * Q
+
+步骤4: 提取 x >> 32（乘积高32位）
+       h = (x >> 32) 的8个值
+
+步骤5: 计算蝶形中间值
+       ymm12 = l - (x >> 32)
+       l = l + (x >> 32)
+
+步骤6: 完成Montgomery约简
+       ymm13 = (m * Q) >> 32
+       h = ymm12 + ymm13 = l - (x>>32) + (m*Q>>32)
+       l = l - ymm13 = l + (x>>32) - (m*Q>>32)
+
+输出: new_l, new_h（蝶形运算结果）
+```
+
+### 核心设计思想
+
+| 设计 | 说明 |
+|------|------|
+| **双表预计算** | ZETAS + ZETAS_QINV，减少运行时乘法 |
+| **Montgomery内联** | 约简步骤融入蝶形运算 |
+| **分层处理** | Level 0-1 简单配对，Level 2-7 需要shuffle |
+| **向量化** | 每次处理8个系数 |
 
 ---
 
