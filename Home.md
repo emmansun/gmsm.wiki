@@ -24,7 +24,7 @@
 **注2**：s390x的SM9优化基于现实需求没有实现。  
 **注3**：riscv64的SM2优化需要Zbb (Bitmanip), M (Multiply/Divide)。暂不支持向量操作。如果今后有了[RISC-V Cryptography Extension](https://github.com/riscv/riscv-crypto)指令支持，可以考虑支持，尤其是**SM3/SM4**。  
 **注4**：loong64的SIMD支持（LSX/LASX），需要golang 1.25+，所以LSX/LASX支持将在以后版本发布(代码实现可以参考https://github.com/emmansun/gmsm/tree/loong64)。  
-**注5**：LASX向量化查表方案。
+**注5**：从v0.44.0开始支持LASX向量化查表方案。
 
 # 实现策略
 ## 算法用C语言实现，其它语言使用链接库绑定实现
