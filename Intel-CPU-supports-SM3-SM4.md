@@ -94,13 +94,23 @@
     BYTE $0xDA; \
     BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
 
-// VSM4RNDS4_mem  offset(%base), xmm2, xmm3  (base 只用 %r10，rm=010)
-#define VSM4RNDS4_MEM(Xs1, Xs2, OFFSET, HAS_DISP) \
+// VSM4RNDS4_mem  (%r10), xmm2, xmm3  (无偏移量)
+// mod = 00 (0x00 << 6)
+#define VSM4RNDS4_MEM_NO_OFF(Xs1, Xs2) \
     BYTE $0xC4; \
     BYTE $((0x42) | (VEX_Rp(Xs2) << 7)); \
     BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
     BYTE $0xDA; \
-    BYTE $((0x02) | MODRM_REG3(Xs2) | ((HAS_DISP) << 6)); \
+    BYTE $((0x02) | MODRM_REG3(Xs2)) // mod=00, rm=010(r10)
+
+// VSM4RNDS4_mem  offset(%r10), xmm2, xmm3  (8位偏移量)
+// mod = 01 (0x01 << 6 = 0x40)
+#define VSM4RNDS4_MEM_8BIT_OFF(Xs1, Xs2, OFFSET) \
+    BYTE $0xC4; \
+    BYTE $((0x42) | (VEX_Rp(Xs2) << 7)); \
+    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0x42) | MODRM_REG3(Xs2)); \ // mod=01, rm=010(r10) -> 0x02 | 0x40 = 0x42
     BYTE $((OFFSET) & 0xFF)
 
 ```
