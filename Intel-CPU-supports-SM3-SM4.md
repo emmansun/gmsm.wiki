@@ -10,3 +10,64 @@
 
 ## SM4
 [参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm4ni.go). 和ARM64-CE的SM4指令类似。
+
+## 指令
+```asm
+#define VEX_Rp(x)  (((~(x)) >> 3) & 1)
+#define VEX_Bp(x)  (((~(x)) >> 3) & 1)
+#define VEX_VVVV(x) ((~(x)) & 0xF)
+
+#define MODRM_REG3(x) (((x) & 7) << 3)
+#define MODRM_RM3(x)  ((x) & 7)
+
+// VSM3MSG1 xmm1, xmm2, xmm3
+#define VSM3MSG1(Xd, Xs1, Xs2) \
+    BYTE $0xC4; \
+    BYTE $((0x42) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
+    BYTE $((0x00) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+
+// VSM3MSG2 xmm1, xmm2, xmm3
+#define VSM3MSG2(Xd, Xs1, Xs2) \
+    BYTE $0xC4; \
+    BYTE $((0x42) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
+    BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+
+// VSM3RNDS2 xmm1, xmm2, xmm3, imm8
+#define VSM3RNDS2(Xd, Xs1, Xs2, IMM8) \
+    BYTE $0xC4; \
+    BYTE $((0x43) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
+    BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDE; \
+    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2)); \
+    BYTE $((IMM8) & 0xFF)
+
+// VSM4KEY4 xmm1, xmm2, xmm3
+#define VSM4KEY4(Xd, Xs1, Xs2) \
+    BYTE $0xC4; \
+    BYTE $((0x62) | (VEX_Rp(Xd) << 5) | (VEX_Bp(Xs2) << 7)); \
+    BYTE $((0x02) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+
+// VSM4RNDS4 xmm1, xmm2, xmm3
+#define VSM4RNDS4(Xd, Xs1, Xs2) \
+    BYTE $0xC4; \
+    BYTE $((0x62) | (VEX_Rp(Xd) << 5) | (VEX_Bp(Xs2) << 7)); \
+    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+
+// VSM4RNDS4_mem  offset(%base), xmm2, xmm3  (base 只用 %r10，rm=010)
+#define VSM4RNDS4_MEM(Xs1, Xs2, OFFSET, HAS_DISP) \
+    BYTE $0xC4; \
+    BYTE $((0x42) | (VEX_Rp(Xs2) << 7)); \
+    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
+    BYTE $0xDA; \
+    BYTE $((0x02) | MODRM_REG3(Xs2) | ((HAS_DISP) << 6)); \
+    BYTE $((OFFSET) & 0xFF)
+
+```
