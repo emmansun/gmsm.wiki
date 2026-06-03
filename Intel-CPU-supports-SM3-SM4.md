@@ -8,8 +8,10 @@
 ## SM3
 [参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm3ni.go). 比ARM64-CE的SM3指令简单。  
 [实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm3/sm3blockni_amd64.s)  
+
 ## SM4
-[实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm4/asm_amd64.s). 和ARM64-CE的SM4指令类似。
+[参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm4ni.go). 和ARM64-CE的SM4指令类似。  
+[实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm4/asm_amd64.s) 
 
 ## 指令
 ```asm
