@@ -9,108 +9,90 @@
 [参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm3ni.go). 比ARM64-CE的SM3指令简单。  
 [实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm3/sm3blockni_amd64.s)  
 ## SM4
-[参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm4ni.go). 和ARM64-CE的SM4指令类似。
+[实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm4/asm_amd64.s). 和ARM64-CE的SM4指令类似。
 
 ## 指令
 ```asm
-// =========================================================================
-// VEX 前缀辅助宏 (处理 XMM0~15 / YMM0~15 的扩展位)
-// =========================================================================
-
-// VEX_Rp(x): 提取 VEX.R' 位 (R 的逆位)
-// 作用：当操作数使用 XMM8~15 时，需要占用 REX.R 位。
-//       在 VEX 编码中，这个位存为逆位：XMM0~7 为 1，XMM8~15 为 0。
-// 原理：x < 8 时，x>>3 为 0，取反为 1；x >= 8 时，x>>3 为 1，取反为 0。
-#define VEX_Rp(x)  (((~(x)) >> 3) & 1)
-
-// VEX_Bp(x): 提取 VEX.B' 位 (B 的逆位)
-// 作用：同 R'，当操作数使用 XMM8~15 且放入 ModRM.r/m 字段时，需要占用 REX.B 位。
-//       在 VEX 编码中同样存为逆位。
-#define VEX_Bp(x)  (((~(x)) >> 3) & 1)
-
-// VEX_VVVV(x): 提取 VEX.vvvv 字段 (4位，源寄存器逆位)
-// 作用：VEX 指令的第一个源操作数 (src1) 编码在 vvvv 中。
-//       规则是原寄存器编号的 4-bit 取反 (1's complement)。
-// 原理：例如 XMM2 (0010)，取反后为 1101 (13)。
-#define VEX_VVVV(x) ((~(x)) & 0xF)
-
-
-// =========================================================================
-// ModRM 字节辅助宏 (处理寄存器的低 3 位)
-// =========================================================================
-
-// ModRM 字节结构: [ mod(2位) | reg(3位) | r/m(3位) ]
-
-// MODRM_REG3(x): 将寄存器编号的低 3 位放入 ModRM 的 reg 字段 (第 3~5 位)
-// 作用：提取 x & 7，并左移 3 位放到 reg 位置。
-//       在 SM3/SM4 NI 指令中，这个位置放的是 src2 (第三个操作数)。
+// --- VEX and ModRM Helper Macros ---
+// R' bit (Bit 7 of VEX.Byte2): Extends ModRM.reg. Inverted: 1 means no extension (0-7), 0 means extension (+8).
+#define VEX_Rp(x)  (1 - ((x) >> 3))
+// B' bit (Bit 5 of VEX.Byte2): Extends ModRM.rm or SIB.base. Inverted logic same as R'.
+#define VEX_Bp(x)  (1 - ((x) >> 3))
+// vvvv field (Bits 6:3 of VEX.Byte3): Encodes the first source operand (Xs1). Fully inverted (4 bits).
+#define VEX_VVVV(x) (15 - (x))
+// ModRM.reg field (Bits 5:3 of ModRM): Encodes the destination operand (Xd).
 #define MODRM_REG3(x) (((x) & 7) << 3)
-
-// MODRM_RM3(x): 将寄存器编号的低 3 位放入 ModRM 的 r/m 字段 (第 0~2 位)
-// 作用：提取 x & 7，直接放在最低位。
-//       在 SM3/SM4 NI 寄存器指令中，这个位置放的是 dst (目标操作数)。
-//       在内存指令中，这里放的是基址寄存器 (如 %r10 的编码)。
+// ModRM.rm field (Bits 2:0 of ModRM): Encodes the second source operand (Xs2) or base register.
 #define MODRM_RM3(x)  ((x) & 7)
 
-
+// --- Instruction Macros (Intel Syntax: Xd, Xs1, Xs2) ---
 // VSM3MSG1 xmm1, xmm2, xmm3
+// Intel Syntax: Xd (dst), Xs1 (src1), Xs2 (src2)
+// Opcode: VEX.NDS.128.0F38.W0 DA /r (Note: NO 66h prefix, pp=00)
+// Mapping: STANDARD - Xd -> reg, Xs1 -> vvvv, Xs2 -> rm
 #define VSM3MSG1(Xd, Xs1, Xs2) \
-    BYTE $0xC4; \
-    BYTE $((0x42) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
-    BYTE $((0x00) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+	BYTE $0xC4; \
+	/* VEX.Byte2: [R'(Xd) X'=0 B'(Xs2) m=00010(0F38)] -> Base 0x42 */ \
+	BYTE $((0x42) | (VEX_Rp(Xd) << 7) | (VEX_Bp(Xs2) << 5)); \
+	/* VEX.Byte3: [W=0 vvvv(Xs1) L=0 pp=00(none)] -> Base 0x00 */ \
+	BYTE $((0x00) | (VEX_VVVV(Xs1) << 3)); \
+	BYTE $0xDA; \
+	/* ModRM: [mod=11 reg(Xd) rm(Xs2)] -> Base 0xC0 */ \
+	BYTE $((0xC0) | MODRM_RM3(Xs2) | MODRM_REG3(Xd))
 
 // VSM3MSG2 xmm1, xmm2, xmm3
+// Intel Syntax: Xd (dst), Xs1 (src1), Xs2 (src2)
+// Opcode: VEX.NDS.128.66.0F38.W0 DA /r (Has 66h prefix, pp=01)
+// Mapping: STANDARD - Xd -> reg, Xs1 -> vvvv, Xs2 -> rm
 #define VSM3MSG2(Xd, Xs1, Xs2) \
-    BYTE $0xC4; \
-    BYTE $((0x42) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
-    BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+	BYTE $0xC4; \
+	/* VEX.Byte2: [R'(Xd) X'=0 B'(Xs2) m=00010(0F38)] -> Base 0x42 */ \
+	BYTE $((0x42) | (VEX_Rp(Xd) << 7) | (VEX_Bp(Xs2) << 5)); \
+	/* VEX.Byte3: [W=0 vvvv(Xs1) L=0 pp=01(66h)] -> Base 0x01 */ \
+	BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
+	BYTE $0xDA; \
+	/* ModRM: [mod=11 reg(Xd) rm(Xs2)] -> Base 0xC0 */ \
+	BYTE $((0xC0) | MODRM_RM3(Xs2) | MODRM_REG3(Xd))
 
 // VSM3RNDS2 xmm1, xmm2, xmm3, imm8
+// Intel Syntax: Xd (dst), Xs1 (src1), Xs2 (src2), IMM8
+// Opcode: VEX.NDS.128.66.0F3A.W0 DE /r ib (0F3A map for imm8, pp=01 for 66h)
+// Mapping: STANDARD - Xd -> reg, Xs1 -> vvvv, Xs2 -> rm
 #define VSM3RNDS2(Xd, Xs1, Xs2, IMM8) \
-    BYTE $0xC4; \
-    BYTE $((0x43) | (VEX_Rp(Xs2) << 7) | (VEX_Bp(Xd) << 5)); \
-    BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDE; \
-    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2)); \
-    BYTE $((IMM8) & 0xFF)
+	BYTE $0xC4; \
+	/* VEX.Byte2: [R'(Xd) X'=0 B'(Xs2) m=00011(0F3A)] -> Base 0x43 */ \
+	BYTE $((0x43) | (VEX_Rp(Xd) << 7) | (VEX_Bp(Xs2) << 5)); \
+	/* VEX.Byte3: [W=0 vvvv(Xs1) L=0 pp=01(66h)] -> Base 0x01 */ \
+	BYTE $((0x01) | (VEX_VVVV(Xs1) << 3)); \
+	BYTE $0xDE; \
+	/* ModRM: [mod=11 reg(Xd) rm(Xs2)] -> Base 0xC0 */ \
+	BYTE $((0xC0) | MODRM_REG3(Xd) | MODRM_RM3(Xs2)); \
+	/* Immediate byte */ \
+	BYTE $((IMM8) & 0xFF)
 
 // VSM4KEY4 xmm1, xmm2, xmm3
+// Opcode Map: VEX.NDS.LIG.66.0F38.W0 DA /r
+// Mapping: Xd -> reg, Xs1 -> vvvv, Xs2 -> rm
 #define VSM4KEY4(Xd, Xs1, Xs2) \
-    BYTE $0xC4; \
-    BYTE $((0x62) | (VEX_Rp(Xd) << 5) | (VEX_Bp(Xs2) << 7)); \
-    BYTE $((0x02) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
+	BYTE $0xC4; \
+	/* VEX.Byte2: [R'(Xd) X'=1 B'(Xs2) m=00010(0F38)] -> Base 0x62 */ \
+	BYTE $((0x62) | (VEX_Bp(Xs2) << 5) | (VEX_Rp(Xd) << 7)); \
+	/* VEX.Byte3: [W=0 vvvv(Xs1) L=1 pp=10(66h)] -> Base 0x02 */ \
+	BYTE $((0x02) | (VEX_VVVV(Xs1) << 3)); \
+	BYTE $0xDA; \
+	/* ModRM: [mod=11 reg(Xd) rm(Xs2)] -> Base 0xC0 */ \
+	BYTE $((0xC0) | MODRM_RM3(Xs2) | MODRM_REG3(Xd))
 
 // VSM4RNDS4 xmm1, xmm2, xmm3
+// Opcode Map: VEX.NDS.LIG.F2.0F38.W0 DA /r
+// Mapping: Xd -> reg, Xs1 -> vvvv, Xs2 -> rm
 #define VSM4RNDS4(Xd, Xs1, Xs2) \
-    BYTE $0xC4; \
-    BYTE $((0x62) | (VEX_Rp(Xd) << 5) | (VEX_Bp(Xs2) << 7)); \
-    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0xC0) | MODRM_RM3(Xd) | MODRM_REG3(Xs2))
-
-// VSM4RNDS4_mem  (%r10), xmm2, xmm3  (无偏移量)
-// mod = 00 (0x00 << 6)
-#define VSM4RNDS4_MEM_NO_OFF(Xs1, Xs2) \
-    BYTE $0xC4; \
-    BYTE $((0x42) | (VEX_Rp(Xs2) << 7)); \
-    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0x02) | MODRM_REG3(Xs2)) // mod=00, rm=010(r10)
-
-// VSM4RNDS4_mem  offset(%r10), xmm2, xmm3  (8位偏移量)
-// mod = 01 (0x01 << 6 = 0x40)
-#define VSM4RNDS4_MEM_8BIT_OFF(Xs1, Xs2, OFFSET) \
-    BYTE $0xC4; \
-    BYTE $((0x42) | (VEX_Rp(Xs2) << 7)); \
-    BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
-    BYTE $0xDA; \
-    BYTE $((0x42) | MODRM_REG3(Xs2)); \ // mod=01, rm=010(r10) -> 0x02 | 0x40 = 0x42
-    BYTE $((OFFSET) & 0xFF)
-
+	BYTE $0xC4; \
+	/* VEX.Byte2: [R'(Xd) X'=1 B'(Xs2) m=00010(0F38)] -> Base 0x62 */ \
+	BYTE $((0x62) | (VEX_Bp(Xs2) << 5) | (VEX_Rp(Xd) << 7)); \
+	/* VEX.Byte3: [W=0 vvvv(Xs1) L=1 pp=11(F2h)] -> Base 0x03 */ \
+	BYTE $((0x03) | (VEX_VVVV(Xs1) << 3)); \
+	BYTE $0xDA; \
+	/* ModRM: [mod=11 reg(Xd) rm(Xs2)] -> Base 0xC0 */ \
+	BYTE $((0xC0) | MODRM_RM3(Xs2) | MODRM_REG3(Xd))
 ```
