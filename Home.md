@@ -18,7 +18,7 @@
 | **SM3**   | ✔        | ✔       | ✔       | ✔       | ✔       | ✔       |
 | **SM4**   | ✔        | ✔       | ✔       | ✘       | ✔ (*6)   | ✔ (*5)   |
 | **SM9**   | ✔        | ✔       | ✔       | ✘（*2）   | ✔      | ✔       |
-| **ZUC**   | ✔        | ✔       | ✔       | ✘       | ✔       | ✘       |
+| **ZUC**   | ✔        | ✔       | ✔       | ✘       | ✔ (*7)    | ✘       |
 | **MLKEM**   | ✔        | ✔       | ✔       | ✘       | ✘       | ✔       |
 | **MLDSA**   | ✔        | ✔       | ✘       | ✘       | ✘       | ✔       |
 
@@ -28,6 +28,7 @@
 **注4**：loong64的SIMD支持（LSX/LASX），需要golang 1.25+，所以LSX/LASX支持将在以后版本（v0.44.0+）发布(代码实现可以参考https://github.com/emmansun/gmsm/tree/loong64)。  
 **注5**：从v0.44.0开始支持LASX向量化查表方案，只对ECB/CBC解密/CTR等可并行的模式有效。  
 **注6**： SM3-NI（`Zvksh` `Zvkb`）, SM4-NI（`Zvksed` `Zvkb`）实现，需要golang 1.27+。  
+**注7**： EEA需要`Zvkned`, `Zbb`，EIA需要`Zvbc`, `Zvbb`，都需要golang 1.27+。  
 
 **SM4架构优化表（以后重点关注riscv64）**：
 |       | amd64 | arm64 | ppc64x | s390x | riscv64 | loong64 |
