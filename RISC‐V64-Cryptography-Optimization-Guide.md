@@ -258,7 +258,7 @@ Takeaway: on RISC-V64 the scalar bignum path is ~2–3× more instructions per l
 
 ### ML-KEM (`mlkem/field_riscv64.{go,s}` — `go1.26`)
 
-- **SEW=16 everywhere** (q=3329). NTT with both Montgomery kernels (§3.2); `nttMul` processes adjacent coefficient pairs with `VLSEG2E16V` de-interleave and a γ-table.
+- **SEW=16 everywhere** (q=3329). NTT with both Montgomery kernels (§2.2); `nttMul` processes adjacent coefficient pairs with `VLSEG2E16V` de-interleave and a γ-table.
 - **Compress**: the reciprocal-high trick shared with the AMD64 backend — `t = (mulhu16(x, 20159) + 32) >> 6 & 15` where 20159 = ⌈2²⁶/q⌉ (Compress4/5/10/11).
 - **ByteEncode1**: mask-register output (`VMSLTUVX` + `VSMV`) — one instruction pair per 16 coefficients.
 - **ByteEncode5/Decode5**: 5-bit packing crosses byte boundaries; the vector part compresses to E16 values on the stack, GPR macros (`PACK5_8_RVV`/`UNPACK5_8_RVV`/`LOAD5_RVV`) do the bit alignment; decompression widens back with `VWMULUVX` + `VNSRLWI $5`.
