@@ -112,7 +112,48 @@ flowchart TB
 
 ---
 
-## 6. 对 NGCC 选型的含义（简评）
+## 6. Keccak 同类候选全景（安全筛选后）
+
+JuziHash 不是赛道上唯一的"置换+海绵"路线。35 个杂凑候选逐个核对 pseudocode 后，可按"像 Keccak 的程度"分档；harness 安全发现已否决的先剔除（完整发现清单见 [security/vulnerabilities.csv](https://github.com/ngcc-dev/ngcc-harness/blob/main/security/vulnerabilities.csv)，hash 赛道 30+ 条）。
+
+### 6.1 结构性否决的 Keccak 类候选（排除）
+
+| 候选 | 发现 | 结论 |
+|---|---|---|
+| CHIME (hash-26) | 不变子空间区分器（confirmed, runtime） | 碰撞界坍缩到 64/160 bit，**结构级否决** |
+| Eijen (hash-09) | 全实现平凡碰撞 + 跨实例三块关系（confirmed ×2） | **否决** |
+| Megascon (hash-18) / Mozi (hash-20) | 短消息时 384-bit 摘要是 512-bit 摘要的前缀（confirmed）；Megascon 的 AVX-512 优化列表 S 盒非单射 | 模式层缺陷 + 优化实现缺陷，降级 |
+
+### 6.2 第一档：结构级同源（lane 排列 + χ 步）
+
+keccakx4 的位切片 AVX2 经验对这一档**几乎可以平移**——χ 是纯位逻辑、lane 级并行结构与 Keccak 同构：
+
+| 候选 | 状态 | 轮数 | 与 Keccak 的异同 | 模式 | XOF | 64 KiB 实测 | 安全发现 |
+|---|---|---|---|---|---|---|---|
+| Laurus (hash-14) | 1600 = 5×5×64 | 16 | ι/χ/θ/π 四步齐全，**π 与 Keccak 完全相同**，χ 同为逐平面 5-bit 布尔方程；θ 换成逐平面带旋转参数，轮常数源换成 e | 变体 sponge（旋转反馈） | ✅ | 2.15 M (0.77×) | ⚠ c=1024 时丢失函数域分离（hash-14-1，-1024 实例受影响） |
+| Litchi (hash-15) | 1600 = 5×5×64 | 16 | **与 Laurus 共用同一置换 P**（逐字节 diff 一致），仅模式不同（容量支路 DM 前馈） | Sponge-FP | ✅ | 2.06 M (0.74×) | ✅ 无 |
+| Thunder (hash-33) | 1600 = 5×5×64 | 12 | 规范原文自称 **"Keccak-p-shaped"**：ψ∘π∘θ∘ρ∘ι，非线性层换成度 3 的 ψ，θ 改双列奇偶 | Sponge-F（c=h+64） | ✅ | 2.13 M (0.76×) | ✅ 无 |
+| QILIN (hash-23) | 3136 = **7×7**×64 | 12–16 | Keccak 的 5×5 泛化到 7×7 lane，448 个 7-bit χ 型 S 盒位切片并行 | 纯海绵（c=2h） | ❌ | 3.12 M (1.12×) | ✅ 无 |
+
+### 6.3 第二档：同门但有改动
+
+- **ZC-DM / ZC-DMC / ZC-EDMC** (hash-30/31/32)：置换是 "scaled-up **Xoodoo**"（Xoodyak 同门，Daemen 学派），3-plane 状态（1280/1536 bit）、逐列 χ（5-bit/3-bit）、12 轮，海绵+Davies–Meyer 前馈。**全场最快的置换类候选**（0.16× pseudoXOF，约 2–3 cpB）。⚠ 但有三条发现：Lead 级"条件 2²⁸⁸ 碰撞估计"（DM/DMC/EDMC 各一条）+ ZC-1536 跨域区分器（confirmed），且轮常数表实现与规范不一致（6/12 位置错位，按规范写不出 KAT）。
+- **Megascon/Mozi** 的模式骨架（前馈海绵）与 Litchi 同源，2048-bit 位切片布尔 S 盒（8-bit chichi / 4-bit S 盒 + MDS），哲学上与 Keccak 一致（全位逻辑、无查表），但见 6.1 的模式层缺陷。
+
+### 6.4 第三档：仅海绵模式相似，轮函数不同
+
+- **Dragon** (hash-07)：1600-bit 5×5 lane 排列形似，但轮函数是纯 ARX（mod-2⁶⁴ 加法+旋转，Diag/Col 双轮换），无 χ。Sponge-F 模式，**无任何发现**，XOF 齐备（唯一逐 bit 部分字节输入处理正确的候选之一）。
+- **Duet** (hash-08)：双分支交替海绵（每块两次串行置换），无发现。
+
+### 6.5 筛选后 survivors
+
+**Litchi、Thunder、QILIN、Dragon、Duet**（外加无发现的 LLH——位切片超 S 盒、低延迟定位、无 XOF，路线自成一派；以及非 Keccak 类但同样零发现的 Cuishen、XRH-1/2）。若 NGCC 想要一个"中国的 Keccak"（海绵 + 位逻辑置换 + XOF 齐备 + SIMD 优化路径现成），**Thunder 和 Litchi 结构上最接近**——二者性能都在 pseudoXOF 的 0.75× 左右，离 Keccak 标量的 9–10 cpB 不远，且共享 5×5×64 lane 结构使 keccakx4 式多缓冲/位切片优化的迁移成本最低。
+
+共性短板（相对 Keccak 本尊）：**轮数贴着论证需求设计**（12–20 轮 vs Keccak 24 轮的一倍冗余），且**普遍用容量前馈换速率**（c=h+64 而非 c=2h）——离开经典海绵证明界，依赖 Sponge-F/DM 类模式的专用归约。
+
+---
+
+## 7. 对 NGCC 选型的含义（简评）
 
 1. **哈希赛道决定公钥赛道**，而 IC​CS 占位 XOF（SM3 基）在 42.5 cpB（512-bit 输出）的实测水平说明"新 XOF"的替换动机不只是安全也是性能——JuziHash 若位切片优化兑现 2–4 cpB，反而比占位 XOF 快一个量级，这是它比"更慢的现标准"更强的卖点。
 2. JuziHash 的两个结构性短板在选型时都真实存在：**无 XOF 模式**（需标准方追加）和**短消息 2 次置换**（协议化使用场景的固定税）。
@@ -120,7 +161,7 @@ flowchart TB
 
 ---
 
-## 7. 参考
+## 8. 参考
 
 - [NGCC harness hash-13（JuziHash）](https://github.com/ngcc-dev/ngcc-harness/tree/main/hash-13)：spec PDF、逐行核对报告（实现与规范零偏差）、KAT、性能实测
 - [FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions](https://csrc.nist.gov/pubs/fips/202/final)
