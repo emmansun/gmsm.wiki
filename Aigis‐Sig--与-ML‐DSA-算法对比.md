@@ -227,7 +227,48 @@ Aigis 的变长编码在 hint 稀疏时更省（这也是它 sig1 签名 2015 B 
 
 ---
 
-## 10. 参考
+## 10. NGCC 签名赛道竞争格局（安全筛选后）
+
+把 Aigis-Sig+ 放回 34 个签名候选的国内赛道看位置。逐个对照 harness pseudocode 与 security/vulnerabilities.csv（2026-10）后，能站到它面前的很少。
+
+### 10.1 同赛道竞争者：格基 FS-with-aborts
+
+筛完后只剩 2 个（其余格基候选全部有 confirmed 结构级发现，见 10.3）：
+
+| | **Shuttle** (sign-23) | **ARCANE-Octarine** (sign-16) | Aigis-Sig+ (参照) |
+|---|---|---|---|
+| 假设 | MLWE + MSIS/SelfTargetMSIS——与 Aigis 完全同一条归约链 | Radical Ring-LWR + Module-SIS（新环结构） | MLWE/MSIS/SelfTargetAMSIS |
+| 范式差异 | 高斯掩码 + **免拒绝迭代采样器**（Gärtner IRS）+ rANS 静态编码签名 | **LWR 取整代替显式噪声**，全部 2 的幂模数 → HighBits/Round 全是位移，全程无拒绝采样 | 均匀 CBD + 拒绝采样 |
+| 128 档尺寸 | pk 1264 / **sig 1183** | pk 1344 / sig 2564 | pk 928 / **sig 2015** |
+| 性能（ref, x86_1） | sign 4.5M / verify 1.1M | sign 2.1M / verify 0.9M | sign 610.8k / — |
+| 安全发现 | 1 条 confirmed runtime（IRS 采样器转移方向反了泄漏签名密钥——实现类 bug）+ DRBG 当 XOF（设计异味） | **仅 2 条 Proof-gap（review 级）**：EUF-CMA 的哈希要求偏弱、松弛 SIS 估计有多项式解——无任何具体攻击 | 8 条，多为实现类（SUF-CMA 弱可塑性、栈越界），但 sign-01-8 是规范级：sig2/sig3 短消息代表元封顶低于声称等级 |
+
+判断：Shuttle 在尺寸/速度上正面占优（sig 小 41%、sign 快 2 倍），但它需要 Falcon 级的离散高斯采样器——YuanYang.DSA 就是栽在采样器常数错误泄漏密钥上的，实现风险真实存在。Octarine 是"最干净"的（零 runtime 发现），但尺寸全面大于 Aigis、且证明有缺口。**Aigis 的护城河是均匀噪声 + 拒绝采样这条被 ML-DSA 量产验证过的实现路线**；其自身风险点则是 §8 的规范级 SUF-CMA 缺陷（修复路径明确：补 h ∈ B_64,15,ω 检查 + 规范化编码）。
+
+### 10.2 互补者：不同假设家族的对冲
+
+NIST 组合逻辑（ML-DSA 主力 + SLH-DSA 备份）在国内赛道的对应物。哈希本该是对冲首选，但三个 SPHINCS+ 家族变体（CEDRUS+C/α、Phoenix）的**核心改动——WOTS 非均匀链免校验和编码——全部被 confirmed 伪造命中**，按安全标准排除。剩下：
+
+1. **GreatWall (sign-13)**——VOLEitH over Pylon 单向函数（FAEST 衍生），安全只依赖对称原语。发现仅 2 条：SHAKE256 容量把 GW-512 封顶在 2²⁵⁶（只影响 512 档）+ padding 校验 DoS（实现）。**128/192/256 档基本完好**。代价：sign 0.6–25G 周期（慢 60–2400×）、sig 2.7–14K。角色 = "格基被攻破时的保险"，正是 SLH-DSA 对 ML-DSA 的关系。
+2. **SQIsign2D2 / SQIsign2D-push (sign-25/26)**——同源数格：**sig 150–812 B、pk 64–269 B，比 Aigis 小一个数量级**。发现是 grind 缺失/素数估计 Lead/实现问题，同源数假设本身无结构性攻击。代价：sign 25M–7G 周期、verify 28M+（verify 慢 50×+），且同源数赛道两轮翻车的历史记录。角色 = 尺寸受限场景的补充，不是安全对冲。
+
+### 10.3 其余家族：全军覆没（均有 confirmed 发现）
+
+| 家族 | 代表候选 | 致命发现 |
+|---|---|---|
+| VOLEitH | Lynxer、Sigurd、ReSolveD、Tins | 万能伪造 / witness 泄漏 / 一签漏全部 witness |
+| 多变量 | VDOO、TSUOV | 密钥可复现 / 安全封顶 + 侧信道 |
+| 杂凑树 | CEDRUS+C、CEDRUSα、Phoenix | 免校验和编码致 confirmed 伪造 |
+| MPCitH | Chinith | 公钥级伪造 |
+| 格基（其余） | COMPASS-SIG、Rhyme、BIT、DARTS、MORNING-ATLAS、CS、DOVE、Facto-DSA、YuanYang.DSA | 挑战空间塌缩 / secret-tail 恢复伪造 / 等效密钥 / 三路密钥暴露 / 万能伪造 / 盐未认证 / 公钥即陷门 / 采样器泄漏 |
+
+### 10.4 结论
+
+这轮筛选择强了 Aigis-Sig+ 的预测地位：**同赛道没有干净的对手**——Shuttle 有采样器实现风险，Octarine 证明有缺口且尺寸大；**对冲位只有 GreatWall 一个像样的**（且慢得只能当保险）。值得诚实记录的一点：Aigis 自身的 sign-01-8（sig2/sig3 消息代表元封顶）是规范级发现，如果评估方对它和其他候选同等严格，sig1 仍是三者中最稳的档位。
+
+---
+
+## 11. 参考
 
 - [NGCC harness sign-01（Aigis-Sig+）](https://github.com/ngcc-dev/ngcc-harness/tree/main/sign-01)：spec PDF、逐行核对报告、KAT、性能实测
 - [FIPS 204: Module-Lattice-Based Digital Signature Standard](https://csrc.nist.gov/pubs/fips/204/final)
@@ -237,3 +278,4 @@ Aigis 的变长编码在 hint 稀疏时更省（这也是它 sig1 签名 2015 B 
 ---
 
 *最后更新：2026-10-12。性能数据随实现迭代会过时，引用前请重新实测。*
+
