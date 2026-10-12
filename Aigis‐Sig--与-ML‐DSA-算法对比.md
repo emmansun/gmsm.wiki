@@ -22,9 +22,9 @@ flowchart LR
     end
 ```
 
-"非对称"指签名私钥的两个噪声分量使用不同界：\(s_1 \in S_{\eta_1}^\ell\)、\(s_2 \in S_{\eta_2}^k\)。Aigis-sig1 取 (η1,η2)=(1,5)——把 s1 压得极小（η=1），换取更小的模块维度 (k,ℓ)=(2,2)，公钥随之变小；代价是安全证明需要专门的 AMLWE/AMSIS 归约（PKC 2020 Aigis-Sig 的核心贡献）。
+"非对称"指签名私钥的两个噪声分量使用不同界：$s_1 \in S_{\eta_1}^\ell$、$s_2 \in S_{\eta_2}^k$。Aigis-sig1 取 (η1,η2)=(1,5)——把 s1 压得极小（η=1），换取更小的模块维度 (k,ℓ)=(2,2)，公钥随之变小；代价是安全证明需要专门的 AMLWE/AMSIS 归约（PKC 2020 Aigis-Sig 的核心贡献）。
 
-ML-DSA 的三个拒绝条件（z 界、r0 界、hint 总重 ≤ω）之外，Aigis-Sig+ 增加了两个**增强拒绝条件**：\(v = r_0 + c\cdot t_0\) 的 γ3 界和 hint 的每块权重约束——后者的动机就是变长编码（见 §5）。
+ML-DSA 的三个拒绝条件（z 界、r0 界、hint 总重 ≤ω）之外，Aigis-Sig+ 增加了两个**增强拒绝条件**：$v = r_0 + c\cdot t_0$ 的 γ3 界和 hint 的每块权重约束——后者的动机就是变长编码（见 §5）。
 
 ---
 
@@ -101,10 +101,10 @@ flowchart TB
 
 | # | 条件 | ML-DSA | Aigis-Sig+ | 备注 |
 |---|---|---|---|---|
-| 1 | \(\lVert z\rVert_\infty < \gamma_1-\beta_1\) | ✅ | ✅ | 相同 |
-| 2 | \(\lVert r_0\rVert_\infty < \gamma_2-\beta_2\) | ✅ | ✅（Aigis 为 γ2−β2−η1） | 相同 |
+| 1 | $\lVert z\rVert_\infty < \gamma_1-\beta_1$ | ✅ | ✅ | 相同 |
+| 2 | $\lVert r_0\rVert_\infty < \gamma_2-\beta_2$ | ✅ | ✅（Aigis 为 γ2−β2−η1） | 相同 |
 | 3 | hint 总重 ≤ ω | ✅（MakeHint 后） | ✅ | 相同 |
-| 4 | \(\lVert v = r_0+c t_0\rVert_\infty < \gamma_3\) | ❌ | ✅ **新增** | 控制验证方程中 u−w1′·2γ2 的范数 |
+| 4 | $\lVert v = r_0+c t_0\rVert_\infty < \gamma_3$ | ❌ | ✅ **新增** | 控制验证方程中 u−w1′·2γ2 的范数 |
 | 5 | hint 每 64 系数块 ≤15 | ❌（仅总重） | ✅ **新增** | 变长编码的 4-bit 块计数前提 |
 
 条件 4/5 是"增强 FS with aborts"的实例：多拒绝一点重试率（6.41 次期望，比 ML-DSA-44 的 4.25 高 50%），换来更小的 γ1 和更紧的验证界。注意 Aigis 的期望重试次数在三个参数集上都高于同档 ML-DSA——签名时间上这是一个系统性劣势项。
@@ -129,7 +129,7 @@ flowchart TB
 
 ## 4. 挑战与 hint 结构对比
 
-**挑战 c**：两者都从 c̃ 派生固定重量的 ±1 挑战（SampleInBall，Fisher–Yates）。Aigis 的 n=512 使挑战空间是 ML-DSA 的两倍系数长度，但 τ 更小（24 vs 39）时实际安全贡献要按 \(q^{\binom{n}{\tau}}\) 量级换算——Aigis 用更大的 n 弥补更小的 τ。
+**挑战 c**：两者都从 c̃ 派生固定重量的 ±1 挑战（SampleInBall，Fisher–Yates）。Aigis 的 n=512 使挑战空间是 ML-DSA 的两倍系数长度，但 τ 更小（24 vs 39）；两者通过 (n,τ) 组合达到相近的挑战空间熵（$\binom{n}{\tau}\cdot 2^{\tau}$：约 140 bit vs 157 bit）——Aigis 用更大的 n 弥补更小的 τ。
 
 **hint 结构**是两者差异最大的数据结构：
 
