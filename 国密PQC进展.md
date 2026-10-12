@@ -50,3 +50,4 @@ ICCS强调了"技术多样性"要求，这给了非格方案生存空间。**SQI
 - [关于公布新一代商用密码算法全球征集活动密码杂凑算法第一轮候选算法名单的通知](https://www.cacrnet.org.cn/site/content/1803.html)
 - [China’s Next-Generation Crypto Candidates Drew 104 Public Findings in Three Days. Researchers Broke Five Designs on Day Two](https://postquantum.com/security-pqc/china-ngcc-candidate-flaws/)
 - [NGCC Round 1 reproduction harness](https://github.com/ngcc-dev/ngcc-harness)
+- [MILP的JH-512杂凑函数中间相遇原像攻击： 突破13轮](https://www.sciengine.com/SSI/doi/10.1360/SSI-2025-0389)
