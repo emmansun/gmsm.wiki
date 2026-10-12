@@ -8,3 +8,7 @@
 | 2026.09.20 | 公钥密码算法第一轮候选名单公布：**84个候选**（34个数字签名+41个KEM+9个密钥交换） |
 | 2026.09.30 | 杂凑算法第一轮候选名单公布：**35个候选** |
 | 2027.06（计划） | 完成第一轮评估 |
+
+
+## 参考
+[China’s Next-Generation Crypto Candidates Drew 104 Public Findings in Three Days. Researchers Broke Five Designs on Day Two](https://postquantum.com/security-pqc/china-ngcc-candidate-flaws/)
