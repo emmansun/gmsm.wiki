@@ -53,91 +53,91 @@
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [SM2性能优化](SM2性能优化.md) | SM2 实现及优化总体思路 |
-| [SM2性能优化（续）](SM2性能优化（续）.md) | 优化的后续演进 |
-| [SM2加解密性能](SM2加解密性能.md) | 加解密路径的性能分析 |
-| [SM2-WWMM](SM2-WWMM.md) / [SM2-WWMM (2)](SM2-WWMM-(2).md) | Montgomery Friendly 模乘（MFMM）与域运算优化 |
+| [SM2性能优化](SM2性能优化) | SM2 实现及优化总体思路 |
+| [SM2性能优化（续）](SM2性能优化（续）) | 优化的后续演进 |
+| [SM2加解密性能](SM2加解密性能) | 加解密路径的性能分析 |
+| [SM2-WWMM](SM2-WWMM) / [SM2-WWMM (2)](SM2-WWMM-(2)) | Montgomery Friendly 模乘（MFMM）与域运算优化 |
 
 ### SM3（杂凑函数）
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [SM3性能优化](SM3性能优化.md) | SM3 实现及优化 |
-| [SM3中的FF2和GG2函数](SM3中的FF2和GG2函数.md) | 布尔/置换函数的选择实现技巧 |
+| [SM3性能优化](SM3性能优化) | SM3 实现及优化 |
+| [SM3中的FF2和GG2函数](SM3中的FF2和GG2函数) | 布尔/置换函数的选择实现技巧 |
 
 ### SM4（分组密码）
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [SM4性能优化](SM4性能优化.md) | SM4 实现及优化总体思路 |
-| [SM4-with-AESENCLAST](SM4-with-AESENCLAST.md) | 借助 AESNI/AESENCLAST 指令实现 SM4 S 盒 |
-| [SM4-with-GFNI](SM4-with-GFNI.md) | 借助 GFNI 指令实现 SM4 |
-| [GCM-for-SM4](GCM-for-SM4.md) | SM4-GCM 认证加密实现 |
-| [SM4-的-Loong64-向量查表实现解析](SM4-的-Loong64-向量查表实现解析.md) | LASX 向量化查表方案解析 |
-| [sbox-generation](sbox-generation.md) | S 盒生成工具（AES/SM4 SBOX GEN） |
+| [SM4性能优化](SM4性能优化) | SM4 实现及优化总体思路 |
+| [SM4-with-AESENCLAST](SM4-with-AESENCLAST) | 借助 AESNI/AESENCLAST 指令实现 SM4 S 盒 |
+| [SM4-with-GFNI](SM4-with-GFNI) | 借助 GFNI 指令实现 SM4 |
+| [GCM-for-SM4](GCM-for-SM4) | SM4-GCM 认证加密实现 |
+| [SM4-的-Loong64-向量查表实现解析](SM4-的-Loong64-向量查表实现解析) | LASX 向量化查表方案解析 |
+| [sbox-generation](sbox-generation) | S 盒生成工具（AES/SM4 SBOX GEN） |
 
 ### SM9（标识密码）
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [SM9实现及优化](SM9实现及优化.md) | SM9 实现及优化 |
+| [SM9实现及优化](SM9实现及优化) | SM9 实现及优化 |
 
 ### ZUC（祖冲之序列密码）
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [Efficient-Software-Implementations-of-ZUC](Efficient-Software-Implementations-of-ZUC.md) | ZUC 高效软件实现综述（EEA/EIA） |
+| [Efficient-Software-Implementations-of-ZUC](Efficient-Software-Implementations-of-ZUC) | ZUC 高效软件实现综述（EEA/EIA） |
 
 ## 后量子密码（PQC）
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [FIPS203-ML‐KEM](FIPS203-ML‐KEM.md) | FIPS 203（ML-KEM，原 Kyber）要点 |
-| [FIPS204-ML‐DSA](FIPS204-ML‐DSA.md) | FIPS 204（ML-DSA，原 Dilithium）要点 |
-| [FIPS205-SLH‐DSA](FIPS205-SLH‐DSA.md) | FIPS 205（SLH-DSA，原 SPHINCS+）要点 |
-| [实现Kyber所需的多项式和线性代数知识](实现Kyber所需的多项式和线性代数知识.md) | ML-KEM 的数学基础 |
-| [实现ML‐DSA所需的多项式和线性代数知识](实现ML‐DSA所需的多项式和线性代数知识.md) | ML-DSA 的数学基础 |
-| [Dilithium-NTT-AVX2-汇编代码详解](Dilithium-NTT-AVX2-汇编代码详解.md) | Dilithium NTT 的 AVX2 汇编实现详解 |
-| [Aigis‐Enc--与-ML‐KEM-算法对比](Aigis‐Enc--与-ML‐KEM-算法对比.md) | 国密 PQC 候选 Aigis-Enc 与 ML-KEM 对比 |
-| [Aigis‐Sig--与-ML‐DSA-算法对比](Aigis‐Sig--与-ML‐DSA-算法对比.md) | 国密 PQC 候选 Aigis-Sig 与 ML-DSA 对比 |
-| [JuziHash-与-Keccak-SHA‐3-算法对比](JuziHash-与-Keccak-SHA‐3-算法对比.md) | 国密 PQC 候选 JuziHash 与 Keccak/SHA-3 对比 |
-| [国密PQC进展](国密PQC进展.md) | 国家商用密码后量子迁移（NGCC）进展追踪 |
+| [FIPS203-ML‐KEM](FIPS203-ML‐KEM) | FIPS 203（ML-KEM，原 Kyber）要点 |
+| [FIPS204-ML‐DSA](FIPS204-ML‐DSA) | FIPS 204（ML-DSA，原 Dilithium）要点 |
+| [FIPS205-SLH‐DSA](FIPS205-SLH‐DSA) | FIPS 205（SLH-DSA，原 SPHINCS+）要点 |
+| [实现Kyber所需的多项式和线性代数知识](实现Kyber所需的多项式和线性代数知识) | ML-KEM 的数学基础 |
+| [实现ML‐DSA所需的多项式和线性代数知识](实现ML‐DSA所需的多项式和线性代数知识) | ML-DSA 的数学基础 |
+| [Dilithium-NTT-AVX2-汇编代码详解](Dilithium-NTT-AVX2-汇编代码详解) | Dilithium NTT 的 AVX2 汇编实现详解 |
+| [Aigis‐Enc--与-ML‐KEM-算法对比](Aigis‐Enc--与-ML‐KEM-算法对比) | 国密 PQC 候选 Aigis-Enc 与 ML-KEM 对比 |
+| [Aigis‐Sig--与-ML‐DSA-算法对比](Aigis‐Sig--与-ML‐DSA-算法对比) | 国密 PQC 候选 Aigis-Sig 与 ML-DSA 对比 |
+| [JuziHash-与-Keccak-SHA‐3-算法对比](JuziHash-与-Keccak-SHA‐3-算法对比) | 国密 PQC 候选 JuziHash 与 Keccak/SHA-3 对比 |
+| [国密PQC进展](国密PQC进展) | 国家商用密码后量子迁移（NGCC）进展追踪 |
 
 ## 平台与指令集
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [Intel-CPU-supports-SM3-SM4](Intel-CPU-supports-SM3-SM4.md) | 支持 SM3/SM4 硬件加速的 Intel CPU 清单 |
-| [Armv8.2-SM3和SM4](Armv8.2-SM3和SM4.md) | Armv8.2 SM3/SM4 密码扩展 |
-| [RISC‐V64-Cryptography-Optimization-Guide](RISC‐V64-Cryptography-Optimization-Guide.md) | RISC-V 64 密码扩展优化指南 |
-| [Golang-ppc64x-asm-Reference](Golang-ppc64x-asm-Reference.md) | Go 汇编 ppc64x 速查 |
-| [Golang-s390x-asm-Reference](Golang-s390x-asm-Reference.md) | Go 汇编 s390x 速查 |
-| [sm2_z256_loong64.S-代码分析](sm2_z256_loong64.S-代码分析.md) | SM2 z256 Loong64 汇编代码分析 |
+| [Intel-CPU-supports-SM3-SM4](Intel-CPU-supports-SM3-SM4) | 支持 SM3/SM4 硬件加速的 Intel CPU 清单 |
+| [Armv8.2-SM3和SM4](Armv8.2-SM3和SM4) | Armv8.2 SM3/SM4 密码扩展 |
+| [RISC‐V64-Cryptography-Optimization-Guide](RISC‐V64-Cryptography-Optimization-Guide) | RISC-V 64 密码扩展优化指南 |
+| [Golang-ppc64x-asm-Reference](Golang-ppc64x-asm-Reference) | Go 汇编 ppc64x 速查 |
+| [Golang-s390x-asm-Reference](Golang-s390x-asm-Reference) | Go 汇编 s390x 速查 |
+| [sm2_z256_loong64.S-代码分析](sm2_z256_loong64.S-代码分析) | SM2 z256 Loong64 汇编代码分析 |
 
 ## 密码学数学基础
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [SM2-WWMM](SM2-WWMM.md) / [SM2-WWMM (2)](SM2-WWMM-(2).md) | Montgomery Friendly 模乘（MFMM） |
-| [无进位乘法和GHASH](无进位乘法和GHASH.md) | GF(2^n) 无进位乘法与 GHASH |
-| [High‐assurance-field-inversion-for-curve‐based-cryptography](High‐assurance-field-inversion-for-curve‐based-cryptography.md) | 高保证域求逆 |
-| [High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions](High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions.md) | AVX2 高吞吐椭圆曲线运算（论文与实现） |
+| [SM2-WWMM](SM2-WWMM) / [SM2-WWMM (2)](SM2-WWMM-(2)) | Montgomery Friendly 模乘（MFMM） |
+| [无进位乘法和GHASH](无进位乘法和GHASH) | GF(2^n) 无进位乘法与 GHASH |
+| [High‐assurance-field-inversion-for-curve‐based-cryptography](High‐assurance-field-inversion-for-curve‐based-cryptography) | 高保证域求逆 |
+| [High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions](High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions) | AVX2 高吞吐椭圆曲线运算（论文与实现） |
 
 ## 工程实践与安全
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [is-my-code-constant-time](is-my-code-constant-time.md) | 常量时间代码验证方法 |
-| [go-crypto-and-BoringCrypto](go-crypto-and-BoringCrypto.md) | Go crypto 与 BoringCrypto/FIPS 兼容性 |
-| [关于证书和TLS支持](关于证书和TLS支持.md) | smx509、TLCP 与 TLS 1.3（RFC 8998）支持 |
-| [关于CTR模式](关于CTR模式.md) | CTR 模式使用注意事项 |
+| [is-my-code-constant-time](is-my-code-constant-time) | 常量时间代码验证方法 |
+| [go-crypto-and-BoringCrypto](go-crypto-and-BoringCrypto) | Go crypto 与 BoringCrypto/FIPS 兼容性 |
+| [关于证书和TLS支持](关于证书和TLS支持) | smx509、TLCP 与 TLS 1.3（RFC 8998）支持 |
+| [关于CTR模式](关于CTR模式) | CTR 模式使用注意事项 |
 
 ## 应用场景
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [stealth-addresses-(隐身地址)](stealth-addresses-(隐身地址).md) | 区块链隐身地址方案与参考实现 |
-| [门限签名](门限签名.md) | 门限签名概念与 ECDSA 门限化设计 |
+| [stealth-addresses-(隐身地址)](stealth-addresses-(隐身地址)) | 区块链隐身地址方案与参考实现 |
+| [门限签名](门限签名) | 门限签名概念与 ECDSA 门限化设计 |
 
 ---
 
