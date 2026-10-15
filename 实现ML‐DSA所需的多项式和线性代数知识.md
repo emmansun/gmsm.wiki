@@ -92,7 +92,7 @@ ML-DSA 中有三种分解运算，它们是方案正确性的核心，值得逐�
 这部分和 ML-KEM 几乎完全一样，点积、矩阵乘向量的具体操作请直接参考[姊妹篇](https://github.com/emmansun/gmsm/wiki/%E5%AE%9E%E7%8E%B0Kyber%E6%89%80%E9%9C%80%E7%9A%84%E5%A4%9A%E9%A1%B9%E5%BC%8F%E5%92%8C%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9F%A5%E8%AF%86)，这里只列差异：
 
 * 矩阵 $\bf{A}$ 是 $k \times l$ 的，而且**不是方阵**：ML-DSA-44 是 4×4，ML-DSA-65 是 6×5，ML-DSA-87 是 8×7。
-* 涉及两类向量： $l$ 维的（ $y, z, s_1$）和 $k$ 维的（$w, r, s_2, t, t_1, t_0$），用 $[l][256]uint32$ / $[k][256]uint32$ 表示。矩阵用 $[k][l][256]uint32$，行优先， $\bf{A}[i][j]$ 表示第 $i$ 行第 $j$ 列。由于 $k \ne l$（除了 44），反而不会出现 Kyber 那种转置混淆。
+* 涉及两类向量： $l$ 维的（ $y, z, s_1$）和 $k$ 维的（ $w, r, s_2, t, t_1, t_0$），用 $[l][256]uint32$ / $[k][256]uint32$ 表示。矩阵用 $[k][l][256]uint32$，行优先， $\bf{A}[i][j]$ 表示第 $i$ 行第 $j$ 列。由于 $k \ne l$（除了 44），反而不会出现 Kyber 那种转置混淆。
 * 只存在一种矩阵乘法： $\hat{A} \circ \hat{y}$ 和 $\hat{A} \circ \hat{z}$（ $k \times l \circ l \times 1 = k \times 1$），全部在 NTT 域内进行，逐行做点积，累加时记得每项都先约简再相加，避免累加器溢出。
 * 采样：ExpandA 从 SHAKE128 流中拒绝采样（CoeffFromThreeBytes：三个字节凑一个 23 位数， $\ge q$ 则拒绝）；秘密向量 $s_1, s_2$ 用 RejBoundedPoly，系数落在 $[-\eta, \eta]$，实现上有个小技巧：从半字节取值， $\eta = 2$ 时拒绝 15、计算 $2 - (z \bmod 5)$， $\eta = 4$ 时拒绝 $z > 8$、计算 $4 - z$；掩码 $y$ 由 ExpandMask 展开，就是 $\gamma_1$ 位宽的有符号 BitUnpack。
 
