@@ -25,13 +25,13 @@
 | **MLKEM** | ✔ | ✔ | ✔ | ✔ | ✔ | ✘ |
 | **MLDSA** | ✔ | ✔ | ✔ | ✔ | ✘ | ✘ |
 
-**注1**：ppc64x 主要指 ppc64le，因为 ppc64 相对老旧。
-**注2**：s390x 的 SM9 优化基于现实需求没有实现。
-**注3**：riscv64 的 SM2 优化需要 Zbb（Bitmanip）、M（Multiply/Divide）。SM3/SM4/ZUC 需要 [RISC-V Cryptography Extension](https://github.com/riscv/riscv-crypto) 指令支持。
-**注4**：loong64 的 SIMD 支持（LSX/LASX）需要 Go 1.25+，LSX/LASX 支持在 v0.44.0+ 发布（代码实现可参考 [loong64 分支](https://github.com/emmansun/gmsm/tree/loong64)）。
-**注5**：从 v0.44.0 开始支持 LASX 向量化查表方案，只对 ECB/CBC 解密/CTR 等可并行的模式有效。
-**注6**：SM3-NI（`Zvksh` `Zvkb`）、SM4-NI（`Zvksed` `Zvkb`）实现，需要 Go 1.27+。
-**注7**：EEA 需要 `Zvkned`、`Zbb`，EIA 需要 `Zvbc`，都需要 Go 1.27+。
+**注1**：ppc64x 主要指 ppc64le，因为 ppc64 相对老旧。  
+**注2**：s390x 的 SM9 优化基于现实需求没有实现。  
+**注3**：riscv64 的 SM2 优化需要 Zbb（Bitmanip）、M（Multiply/Divide）。SM3/SM4/ZUC 需要 [RISC-V Cryptography Extension](https://github.com/riscv/riscv-crypto) 指令支持。  
+**注4**：loong64 的 SIMD 支持（LSX/LASX）需要 Go 1.25+，LSX/LASX 支持在 v0.44.0+ 发布（代码实现可参考 [loong64 分支]  (https://github.com/emmansun/gmsm/tree/loong64)）。  
+**注5**：从 v0.44.0 开始支持 LASX 向量化查表方案，只对 ECB/CBC 解密/CTR 等可并行的模式有效。  
+**注6**：SM3-NI（`Zvksh` `Zvkb`）、SM4-NI（`Zvksed` `Zvkb`）实现，需要 Go 1.27+。  
+**注7**：EEA 需要 `Zvkned`、`Zbb`，EIA 需要 `Zvbc`，都需要 Go 1.27+。  
 
 ## SM4 架构优化表（以后重点关注 riscv64）
 
@@ -42,7 +42,7 @@
 | **SM4NI**   | ✔ (*2) | ✔ | ✘ | ✘ | ✔ (*1) | ✘ |
 | **向量查表** | ✘ | ✘ | ✘ | ✘ | ✘ | ✔ |
 
-**注1**：SM4-NI 实现，需要 Go 1.27+，当然硬件也要支持 `Zvksed` 和 `Zvkb` 扩展。
+**注1**：SM4-NI 实现，需要 Go 1.27+，当然硬件也要支持 `Zvksed` 和 `Zvkb` 扩展。  
 **注2**：SM4-NI 实现，尚未合入主分支（[internal/sm4: amd64 sm4-ni](https://github.com/emmansun/gmsm/issues/514)）。
 
 ---
