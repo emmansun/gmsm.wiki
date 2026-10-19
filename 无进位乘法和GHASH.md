@@ -34,9 +34,9 @@ $[A_1 : A_0] \cdot [B_1 : B_0] = [C_1:C_0 \oplus C_1 \oplus D_1 \oplus E_1 : D_1
       * $A \times (B \times x) \times x^{-128} \ mod \ x^{128} + x^{127} + x^{126} + x^{121} + 1$
 * Fast reduction modulo   $x^{128} + x^{127} + x^{126} + x^{121} + 1$
   * Input 256-bit operand $[X_3:X_2:X_1:X_0]$
-  * $[A_1:A_0] = X_0 \cdot 0xc200000000000000 $
+  * $[A_1:A_0] = X_0 \cdot 0xc200000000000000$
   * $[B_1:B_0] = [X_0 \oplus A_1 : X_1 \oplus A_0]$
-  * $[C_1:C_0] = B_0 \cdot 0xc200000000000000 $
+  * $[C_1:C_0] = B_0 \cdot 0xc200000000000000$
   * $[D_1:D_0] = [B_0 \oplus C_1 : B_1 \oplus C_0]$
   * Output: $[D_1  \oplus X_3 : D_0  \oplus X_2]$
 ```asm
@@ -54,7 +54,7 @@ vpxor      T1, T1, T4            ; result in T1
   * In a [Horner form (iterative computation)](https://en.wikipedia.org/wiki/Horner%27s_method)
     * $Y_i = MM[(X_i \oplus Y_{i-1}), Hx]$ ... everyting $mod \ x^{128} + x^{127} + x^{126} + x^{121} + 1$
   * 4-way expanded Horner form (aggregate results to defer the reduction)
-    * $MM[X_i , Hx] \oplus MM[X_{i-1} , {(Hx)}^2] \oplus MM[X_{i-2} , {(Hx)}^3] \oplus MM[(X_{i-3} \oplus Y_{i-4}, {(Hx)}^4] $
+    * $MM[X_i , Hx] \oplus MM[X_{i-1} , {(Hx)}^2] \oplus MM[X_{i-2} , {(Hx)}^3] \oplus MM[(X_{i-3} \oplus Y_{i-4}, {(Hx)}^4]$
     * Can be expanded to N > 4 blocks, we use 8 blocks now.
     * Overhead: pre-calculate the powers of $H \cdot x$ (amortized for reasonably long buffer) 
     * The gain: reduction deferred to once per "N" blocks
