@@ -216,6 +216,145 @@ t02.Set(t10); t10.Set(f00)            // t02 = uA2^2+B1^2, t10 = 2uA2B1
 
 3 次 `gfP4Square` 合计约 6 次 $\mathbb F_p^2$ 平方 + 3 次 $\mathbb F_p^2$ 乘法（外加 1 次乘 $u$ 、6 次三倍和若干加法）；朴素公式则需要 1 次 $\mathbb F_p^6$ 平方 + 1 次 $\mathbb F_p^6$ 乘法（Karatsuba 展开约 3 次平方 + 9 次乘法）。平方比乘法便宜，且分圆关系让一半坐标由 ±2 线性项“免费”吸收，这就是该特殊平方提升 finalExponentiation 性能的来源。
 
+## R-ate Pairing G2 x G1 -> GT
+
+`bn_pair_b6.go` 中 Miller 函数上方的注释只有一句 "R-ate Pairing G2 x G1 -> GT"。这一节把这个算法完整过一遍：它算的是什么、循环参数为什么是 `sixUPlus2 = 6u+2`、循环结束后那两段“突然出现”的 `q1` / `minusQ2` 修正线是干什么的，以及最关键的——**为什么这个公式给出的确实是一个合法的双线性对**（正确性证明）。主要参考文献：Vercauteren《Optimal Pairings》（eprint 2008/096，Theorem 1 与格最短向量）、Hess–Smart–Vercauteren《The Eta Pairing Revisited》（eprint 2006/110）、Lee–Lee–Park（eprint 2008/040，R-ate 对的出处）以及 GB/T 38635.1-2020 中 R-ate 对的定义。
+
+### R-ate 对是什么：一条 Miller 循环加两条修正线
+
+SM9 的双线性对定义在 BN 曲线上： $p(u) = 36u^4+36u^3+24u^2+6u+1$ ， $r(u) = 36u^4+36u^3+18u^2+6u+1$ ， $t(u) = 6u^2+1$ ， $u$ = `0x600000000058F98A` 。 $\#E(\mathbb F_p) = r$ ，嵌入度 $k = 12$ （ $r \mid p^{12}-1$ ，且对一切 $j < 12$ 有 $r \nmid p^j-1$ ，可数值验证）。三个群：
+
+- $G_1 = E(\mathbb F_p)[r]$ ，即 $\pi_p(P) = P$ 的点；
+- $G_2$ ：六次扭曲线 $E'(\mathbb F_p^2)[r]$ ，经解开扭（untwist） $\psi$ 映入 $E(\mathbb F_p^{12})$ 后满足 $\pi_p(\psi(Q)) = [p \bmod r]\,\psi(Q)$ （ $p$ 模 $r$ 的阶恰为 12）；
+- $G_T = \mu_r \subset \mathbb F_p^{12}$ ， $r$ 次单位根群。
+
+R-ate 对（GB/T 38635.1 的定义，也正是代码实现的公式）为
+
+$$e_R(Q,P) = \big(f_{n,Q}(P) \cdot \ell_{[n]Q,Q_1}(P) \cdot \ell_{[n]Q+Q_1,-Q_2}(P)\big)^{(p^{12}-1)/r}, \qquad n = 6u+2$$
+
+其中 $Q_1 = \pi_p(Q)$ ， $Q_2 = \pi_p^2(Q)$ （作为扭曲线上的点，坐标只需乘几个 $\mathbb F_p^2$ 常数，见下文代码对应表）， $\ell_{A,B}$ 是过 $A$ 、 $B$ 的直线， $f_{n,Q}$ 是 Miller 函数（下节定义）。成本：一条 66 比特、NAF 重量 10 的 Miller 循环（65 次 double + 10 次 add），加两条修正线，共 77 次线函数求值——而 $\log_2 r / \varphi(12) = 256/4 = 64$ ，这就是“最优配对”（optimal ate）的含义。
+
+### Miller 函数与两条恒等式
+
+对 $Q \in G_2$ （下文一律通过 $\psi$ 在 $E$ 上讨论， $\ell$ 的求值点固定为 $P \in G_1$ ），Miller 函数 $f_{s,Q}$ 由其除子定义：
+
+$$\mathrm{div}(f_{s,Q}) = s[Q] - [sQ] - (s-1)[O], \qquad f_{1,Q} = 1$$
+
+（ $[sQ]$ 表示点 $sQ$ 对应的形式和。）Miller 循环计算 $f_{n,Q}(P)$ 全靠两条**恒等式**，都只需比较除子（两边除子相同、归一化相同，故函数相等）：
+
+**(1) 加法恒等式**：
+
+$$f_{a+b,Q} = f_{a,Q} \cdot f_{b,Q} \cdot \frac{\ell_{[a]Q,[b]Q}}{v_{[a+b]Q}}$$
+
+证明：右边除子 $= (a[Q]-[aQ]-(a-1)[O]) + (b[Q]-[bQ]-(b-1)[O]) + ([aQ]+[bQ]-[(a+b)Q]-[O]) = (a+b)[Q]-[(a+b)Q]-(a+b-1)[O]$ ✓
+
+**(2) 乘法恒等式**：
+
+$$f_{ab,Q} = f_{a,Q}^{\,b} \cdot f_{b,[a]Q}$$
+
+证明：右边除子 $= b(a[Q]-[aQ]-(a-1)[O]) + (b[aQ]-[baQ]-(b-1)[O]) = ab[Q]-[abQ]-(ab-1)[O]$ ✓。特别地，当 $[a]Q = O$ 时 $f_{b,[a]Q} = f_{b,O} = 1$ （除子为零），得 $f_{ab,Q} = f_{a,Q}^{\,b}$ ——这是把 Tate 配对与最终幂联系起来的一步。
+
+**(3) 负指标**（由 (1) 取 $a = s$ ， $b = -s$）： $f_{-s,Q} = 1/(f_{s,Q} \cdot v_{[s]Q})$ 。
+
+### 子域消去：为什么代码里没有除法
+
+**引理**：若 $a \in \mathbb F_p^{j}$ ，其中 $j \mid 12$ 且 $j < 12$ ，则 $a^{(p^{12}-1)/r} = 1$ 。
+
+证明： $a^{p^j-1} = 1$ ； $r$ 整除 $p^{12}-1$ 但不整除 $p^j-1$ （嵌入度恰为 12）且 $r$ 为素数，故 $r \mid (p^{12}-1)/(p^j-1)$ ，于是 $(p^{12}-1)/r$ 是 $p^j-1$ 的倍数。∎
+
+竖线在 $P$ 点的取值 $v(P) = x_P - x_R$ ： $x_P \in \mathbb F_p$ （ $G_1$ 在基域上）、 $x_R \in \mathbb F_p^2$ （ $G_2$ 在扭曲线 $\mathbb F_p^2$ 上），故 $v(P) \in \mathbb F_p^2$ ，被最终幂消去；Frobenius 步骤产生的常数因子同样落在 $\mathbb F_p$ 的真子域里。这就是 `mulLineB6` 只做乘法、 `lineFunctionDouble/Add` 只返回一条线的三个系数 $(a,b,c)$ 的原因。
+
+### ate 配对：Tate 的“短循环”版本
+
+约化 Tate 对为 $\tau(Q,P) = f_{r,Q}(P)^{(p^{12}-1)/r}$ ，Miller 循环长度 256 比特。Vercauteren 的观察是把它换成以 $\pi_p$ 为核心的短循环：
+
+1. 由 (2)（ $[r]Q = O$ ）： $f_{p^{12}-1,Q} = f_{r,Q}^{\,(p^{12}-1)/r}$ ，即在 $P$ 点取值后 $f_{p^{12}-1,Q}(P) = \tau(Q,P)$ ；又 $f_{p^{12},Q} = f_{p^{12}-1,Q} \cdot f_{1,[p^{12}-1]Q} = f_{p^{12}-1,Q}$ （ $f_{1,O}=1$ ）。
+2. 反复用 (2) 拆 $p$ 进位（用到 $[p]Q = \pi_p(Q)$ ，即 $G_2$ 的定义），再用 $f_{p,\pi_p^i Q}(P) = f_{p,Q}(P)^{p^i}\cdot(\text{子域常数})$ ：
+
+$$f_{p^{12},Q}(P) = \prod_{i=0}^{11} f_{p,\pi_p^i Q}(P)^{p^{11-i}} = f_{p,Q}(P)^{12 p^{11}} \cdot (\text{子域常数})$$
+
+3. 合并两式并取最终幂： $\tau(Q,P) = a(Q,P)^{12p^{11}} \cdot(\text{消失})$ ，其中
+
+$$a(Q,P) := f_{p,Q}(P)^{(p^{12}-1)/r}$$
+
+是 **ate 配对**：它是 Tate 的幂，故双线性；因 $p$ 模 $r$ 的阶为 12，非退化。但它仍要跑一条 256 比特的循环——接下来把 $p$ 换成 $p$ 的小系数线性组合。
+
+### 循环参数 6u+2 的来历
+
+**Vercauteren Theorem 1（特化到 BN）**：若 $\lambda = m r$ 且 $r \nmid m$ ，把 $\lambda$ 写成 $p$ 进展开 $\lambda = \sum_i c_i p^i$ （系数 $c_i$ 小）， $s_i = \sum_{j \ge i} c_j p^j$ ，则
+
+$$\Big(\prod_i f_{p^i c_i,Q}(P) \cdot \prod_i \ell_{[s_{i+1}]Q,[c_i p^i]Q}(P)\Big)^{(p^{12}-1)/r}$$
+
+是双线性对（竖线项已按上节消去；证明思路：Tate 的 $m$ 次幂 $= f_{\lambda,Q} = $ 各位 Miller 函数之积 $\times$ 连接线，而每个 $f_{p^i c_i,Q}(P)^{(p^{12}-1)/r}$ 都是 ate 型配对的幂）。“最优”来自格 $L = \langle (r,0,0,0), (-p,1,0,0), (-p^2,0,1,0), (-p^3,0,0,1) \rangle$ 的短向量：Minkowski 给出 $\|V\|_\infty \lesssim r^{1/4}$ ，对应循环长度 $256/4 = 64$ 比特。
+
+对 BN 曲线，取“本质系数最少”的短向量（记 $x = u$ ）
+
+$$W(x) = (6x+2,\ 1,\ -1,\ 1), \qquad \lambda_W = 6u+2 + p - p^2 + p^3 \equiv 0 \pmod r$$
+
+最后一式可手算：在 $\mathbb Z[u]/(r(u))$ 中 $p = 6u^2$ 且 $36u^4 \equiv -(36u^3+18u^2+6u+1)$ ，代入两次得 $p^3 = 216u^6 \equiv -(36u^3+24u^2+12u+3)$ ，而 $6u+2+p-p^2 \equiv 36u^3+24u^2+12u+3$ ，相加为零（数值验证亦然）。
+
+按 Theorem 1 展开（ $Q_i = \pi_p^i(Q)$ ）：
+
+$$a_W = \big(f_{6u+2,Q}(P) \cdot \ell_{Q_3,-Q_2}(P) \cdot \ell_{Q_3-Q_2,Q_1}(P) \cdot \ell_{Q_3-Q_2+Q_1,[6u+2]Q}(P)\big)^{(p^{12}-1)/r}$$
+
+看似要三条修正线、三个额外的 Miller 位，其实都能消掉，关键在 $[6u+2]Q + Q_1 - Q_2 + Q_3 = [\lambda_W \bmod r]Q = O$ ：
+
+- 链式恒等式 (1) 把“四个 Miller 位 + 全部连接线 + 竖线”**恰好** telescope 成 $f_{\lambda_W,Q}$ ；再由 (2)（ $[\lambda_W]Q = O$ ）得 $f_{\lambda_W,Q} = f_{r,Q}^{\,m}$ ， $m = \lambda_W/r$ 。于是完整表达式取最终幂后是一个精确的 Tate 幂： $f_{\lambda_W,Q}(P)^c = \tau(Q,P)^m$ 。
+- 三个 ±1 位（ $f_{p,Q}$ 、 $f_{-p^2,Q}$ 、 $f_{p^3,Q}$ ）并不单独消失，而是合并成 ate 配对的幂 $a(Q,P)^{-1+2p-3p^2}$ （下一节的引理），即只剩乘一个 Tate 的幂——不破坏双线性；
+- Vercauteren 链序中最后一条“弦”连接互为相反数的两点（和为 $O$ ），是竖线，消失；连接线乘积与块的加入顺序无关（由 (1) 的除子恒等式）。
+
+把块按 $[6u+2]Q \to +Q_1 \to -Q_2$ 的顺序加入、丢掉 ±1 位与竖线，得到
+
+$$a_R = \big(f_{6u+2,Q}(P) \cdot \ell_{[6u+2]Q,Q_1}(P) \cdot \ell_{[6u+2]Q+Q_1,-Q_2}(P)\big)^{(p^{12}-1)/r} = \tau(Q,P)^{m} \cdot a(Q,P)^{\,2p-1-3p^2} \cdot (\text{消失})$$
+
+——正是 R-ate 对，也正是 `millerB6` 实现的公式；它是 Tate 配对的幂，故双线性。下一节给出不依赖 Theorem 1、只用 (1)(2)(3) 的直接证明。
+
+### R-ate 正确性的直接证明
+
+上面借道 Theorem 1。也可以直接把 R-ate 公式拆成 Tate 的幂，每一步都只用 (1)(2)(3) 和子域消去。记 $c = (p^{12}-1)/r$ ， $n = 6u+2$ ， $R = [n]Q$ ， $\lambda_B = n + p - p^2$ （两条修正线对应的 $p$ 进“位”）：
+
+**第一步（Miller 拆解）**：反复用 (1)：
+
+$$f_{\lambda_B,Q} = f_{n,Q} \cdot f_{p,Q} \cdot f_{-p^2,Q} \cdot \ell_{R,Q_1} \cdot \ell_{R+Q_1,-Q_2} \cdot (\text{竖线})$$
+
+于是 R-ate 的 Miller 部分 $= f_{\lambda_B,Q}/(f_{p,Q} f_{-p^2,Q})$ 再消去竖线。
+
+**第二步（ $\lambda_B$ 的真面目）**：由上一节的手算， $\lambda_B = 6u+2+p-p^2 \equiv 36u^3+24u^2+12u+3 \equiv -p^3 \pmod r$ 。记 $m = (p^3+\lambda_B)/r = \lambda_W/r$ （512 比特整数），用 (1) 拆 $f_{\lambda_B,Q} = f_{-p^3,Q} \cdot f_{mr,Q} \cdot \ell_{-Q_3,O}/v$ ：过点与 $O$ 的“弦”是竖线、 $v_{[\lambda_B]Q}(P) \in \mathbb F_p^2$ ，均消失；再由 (2)（ $[mr]Q = O$ ）： $f_{mr,Q}(P)^c = f_{r,Q}(P)^{mc} \cdot (\text{消失}) = \tau(Q,P)^m$ 。
+
+**第三步（ $\pm p^j$ 位归约到 ate 配对）**：由 (2) 与 Frobenius，对 $j \ge 1$ 有
+
+$$f_{p^j,Q}(P)^c = a(Q,P)^{\,j\,p^{j-1}} \cdot (\text{消失})$$
+
+（归纳： $f_{p^j,Q} = f_{p,Q}^{\,p^{j-1}} \cdot f_{p^{j-1},\pi_p Q}$ ，后者经 Frobenius 贡献 $a^{p^{j-1}}$ 。）例如 $f_{-p^2,Q}(P)^c = a^{-2p}$ 、 $f_{-p^3,Q}(P)^c = a^{-3p^2}$ （负号经 (3)，竖线消失）。
+
+**合并**（记 $a = a(Q,P)$ ，全部竖线/子域常数已消去）：
+
+$$e_R(Q,P) = \tau(Q,P)^{m} \cdot a^{-3p^2} \cdot a^{-1} \cdot a^{2p} = \tau(Q,P)^{m} \cdot a(Q,P)^{\,2p-1-3p^2}$$
+
+即 **R-ate 是约化 Tate 配对的幂**（指数为整数 $m + M(2p-1-3p^2)$ ，其中 $M$ 是 $a$ 作为 Tate 幂的指数）——双线性立刻得到。非退化性：对 SM9 参数数值验证该指数 $\not\equiv 0 \pmod r$ 且与 $r$ 互素。∎
+
+### 与 gmsm 代码的对应
+
+| 数学对象 | `bn_pair_b6.go` / `constants.go` |
+|---|---|
+| $n = 6u+2$ = `0x24000000000215d93e` 及其 NAF | `sixUPlus2NAF` （66 项，重量 10，循环内 10 次加法） |
+| $f_{n,Q}(P)$ 的 Miller 循环 | `millerB6` 主循环：65 次 `lineFunctionDouble` + 按位的 10 次 `lineFunctionAdd`，每步 `ret.Square` / `mulLineB6` |
+| NAF 的 ±1 位（加 $\pm Q$ 的弦） | `case 1: lineFunctionAdd(r, aAffine, ...)` / `case -1: ... minusA` |
+| $Q_1 = \pi_p(Q)$ 的扭坐标 | `q1` ： $(\bar x \cdot i^{(1-p)/3}, \bar y \cdot i^{(1-p)/2})$ ，常数 `betaToNegPPlus1Over3/2` |
+| $-Q_2 = -\pi_p^2(Q)$ 的扭坐标 | `minusQ2` ： $(x \cdot i^{(1-p^2)/3}, -y \cdot i^{(1-p^2)/2})$ ，常数 `betaToNegP2Plus1Over3/2` |
+| $\ell_{R,Q_1}$ 、 $\ell_{R+Q_1,-Q_2}$ | 循环后两次 `lineFunctionAdd` + `mulLineB6` |
+| $^{(p^{12}-1)/r}$ | `finalExponentiationB6` （easy part $(p^6-1)(p^2+1)$ + hard part） |
+
+`q1` / `minusQ2` 的坐标变换推导就是代码注释里那段话：解开扭映射为 $(x', y') \mapsto (x' i^{-1/3}, y' i^{-1/2})$ ； $\pi_p$ 之后 $x$ 坐标变成 $\bar x \cdot i^{-p/3}$ （ $\bar{x}$ 指 $\mathbb F_p^2$ 中的共轭），要凑回 $i^{-1/3}$ 的单一系数形式就得乘 $i^{(1-p)/3} \in \mathbb F_p^2$ ； $\pi_p^2$ 逐点固定 $\mathbb F_p^2$ ，故 $Q_2$ 的扭坐标是 $(x \cdot i^{(1-p^2)/3}, y \cdot i^{(1-p^2)/2})$ ，再取 $y$ 的相反数得 $-Q_2$ 。
+
+### 参考
+
+* Vercauteren, [Optimal Pairings](https://eprint.iacr.org/2008/096), IEEE Trans. IT 2010（Theorem 1、格基构造、BN 曲线 $W(x) = [6x+2, 1, -1, 1]$ 例子）
+* Hess, Smart, Vercauteren, [The Eta Pairing Revisited](https://eprint.iacr.org/2006/110), IEEE Trans. IT 2009
+* Lee, Lee, Park, [Efficient and Generalized Pairing Computation on Abelian Varieties](https://eprint.iacr.org/2008/040)（R-ate 对）
+* GB/T 38635.1-2020 《SM9标识密码算法 第1部分：总则》，R-ate 对定义
+* 胡芯忆、何德彪等，《一种 SM9 算法 R-ate 对的快速实现方法》，密码学报 2022
+
 ## 米勒运算中的line add/double不新建、返回对象
 Go语言相对简单，但是为了简单，编译器做了很多额外的操作，譬如切片操作边界检查；返回栈中对象的内存迁移等等。有些对性能影响还是挺大的。
 
