@@ -24,6 +24,7 @@
 
 ### SM9 / ZUC
 - [SM9实现及优化](SM9实现及优化) — SM9 Implementation and Optimization
+- [实现SM9所需的椭圆曲线和双线性对知识](实现SM9所需的椭圆曲线和双线性对知识) — Enough EC & Pairing Math for SM9
 - [Efficient-Software-Implementations-of-ZUC](Efficient-Software-Implementations-of-ZUC) — Efficient Software Implementations of ZUC
 
 ## 后量子密码 / Post-Quantum
