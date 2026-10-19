@@ -235,7 +235,7 @@ $$\rho(Y_i) = (\rho(Y_{i-1}) \oplus X_i) \cdot H \cdot x^{-1} \cdot x^{-127} = \
 
 ## RFC 8452 worked example
 
-RFC 8452 §8（Worked Example）：AAD 为 "example"（7 字节，56 比特），明文为 "Hello world"（11 字节，88 比特），消息认证密钥 $H = $ `0x310728d9911f1f3837b24316c3fab9a0`，输入为 `6578616d706c65 00...00`、`48656c6c6f20776f726c64 00...00` 与小端长度块 `38000000...0058000000...00`，POLYVAL 结果
+RFC 8452 §8（Worked Example）：AAD 为 "example"（7 字节，56 比特），明文为 "Hello world"（11 字节，88 比特），消息认证密钥 $H$ 为 `0x310728d9911f1f3837b24316c3fab9a0`，输入为 `6578616d706c65 00...00`、`48656c6c6f20776f726c64 00...00` 与小端长度块 `38000000...0058000000...00`，POLYVAL 结果
 
 ```
 ad7fcf0b5169851662672f3c5f95138f
