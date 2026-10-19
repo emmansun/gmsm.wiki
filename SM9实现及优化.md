@@ -285,7 +285,7 @@ $$a(Q,P) := f_{p,Q}(P)^{(p^{12}-1)/r}$$
 
 $$\Big(\prod_i f_{p^i c_i,Q}(P) \cdot \prod_i \ell_{[s_{i+1}]Q,[c_i p^i]Q}(P)\Big)^{(p^{12}-1)/r}$$
 
-是双线性对（竖线项已按上节消去；证明思路：Tate 的 $m$ 次幂 $= f_{\lambda,Q} = $ 各位 Miller 函数之积 $\times$ 连接线，而每个 $f_{p^i c_i,Q}(P)^{(p^{12}-1)/r}$ 都是 ate 型配对的幂）。“最优”来自格 $L = \langle (r,0,0,0), (-p,1,0,0), (-p^2,0,1,0), (-p^3,0,0,1) \rangle$ 的短向量：Minkowski 给出 $\|V\|_\infty \lesssim r^{1/4}$ ，对应循环长度 $256/4 = 64$ 比特。
+是双线性对（竖线项已按上节消去；证明思路：Tate 的 $m$ 次幂 $= f_{\lambda,Q} =$ 各位 Miller 函数之积 $\times$ 连接线，而每个 $f_{p^i c_i,Q}(P)^{(p^{12}-1)/r}$ 都是 ate 型配对的幂）。“最优”来自格 $L = \langle (r,0,0,0), (-p,1,0,0), (-p^2,0,1,0), (-p^3,0,0,1) \rangle$ 的短向量：Minkowski 给出 $\Vert V\Vert_\infty \lesssim r^{1/4}$ ，对应循环长度 $256/4 = 64$ 比特。
 
 对 BN 曲线，取“本质系数最少”的短向量（记 $x = u$ ）
 
