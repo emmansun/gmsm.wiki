@@ -74,7 +74,7 @@
 | [SM4-with-GFNI](SM4-with-GFNI) | 借助 GFNI 指令实现 SM4 |
 | [GCM-for-SM4](GCM-for-SM4) | SM4-GCM 认证加密实现 |
 | [SM4-的-Loong64-向量查表实现解析](SM4-的-Loong64-向量查表实现解析) | LASX 向量化查表方案解析 |
-| [sbox-generation](sbox-generation) | S 盒生成工具（AES/SM4 SBOX GEN） |
+| [sbox-generation](sbox-generation) | SM4/AES S 盒的几种典型生成算法与数学结构 |
 
 ### SM9（标识密码）
 
