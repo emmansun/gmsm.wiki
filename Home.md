@@ -121,6 +121,7 @@
 | ---- | ---- |
 | [SM2-WWMM](SM2-WWMM) / [SM2-WWMM (2)](SM2-WWMM-(2)) | Montgomery Friendly 模乘（MFMM） |
 | [无进位乘法和GHASH](无进位乘法和GHASH) | GF(2^n) 无进位乘法与 GHASH |
+| [GHASH和POLYVAL算法](GHASH和POLYVAL算法) | GHASH 与 POLYVAL 的位表示、等价变形与相互转换（基于 gmsm 优化实现） |
 | [High‐assurance-field-inversion-for-curve‐based-cryptography](High‐assurance-field-inversion-for-curve‐based-cryptography) | 高保证域求逆 |
 | [High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions](High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions) | AVX2 高吞吐椭圆曲线运算（论文与实现） |
 
