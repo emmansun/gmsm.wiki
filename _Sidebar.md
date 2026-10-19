@@ -53,6 +53,7 @@
 
 ## 密码学数学 / Crypto Math
 - [无进位乘法和GHASH](无进位乘法和GHASH) — Carry-less Multiplication and GHASH
+- [GHASH和POLYVAL算法](GHASH和POLYVAL算法) — GHASH and POLYVAL
 - [High‐assurance-field-inversion-for-curve‐based-cryptography](High‐assurance-field-inversion-for-curve‐based-cryptography) — High-Assurance Field Inversion
 - [High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions](High‐Throughput-Elliptic-Curve-Cryptography-using-AVX2-Vector-Instructions) — High-Throughput ECC with AVX2
 
