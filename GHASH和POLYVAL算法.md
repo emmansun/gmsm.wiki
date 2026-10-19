@@ -119,7 +119,7 @@ $$P \cdot x^{-128} = P_{hi} + P_{lo} \cdot x^{-128}$$
 
 核心（以 `mulRoundAAD` / singles 循环为代表）：3 次 PCLMULQDQ 的 Karatsuba（ $A_1 B_1$、 $A_0 B_0$、 $(A_1 \oplus A_0)(B_1 \oplus B_0)$，见[无进位乘法和GHASH](无进位乘法和GHASH)）组成 256 位乘积，然后做上述除以 $x^{128}$。合起来：
 
-$$\mathrm{mul\_core}(u, v) = u \cdot v \cdot x^{-128} \bmod f_P = \mathrm{dot}(u, v)$$
+$$u \cdot v \cdot x^{-128} \bmod f_P = \mathrm{dot}(u, v)$$
 
 随机 500 例逐指令验证。**POLYVAL 的步函数就是这套核心本身**——这就是为什么 gmsm 的 GCM-SIV 路径几乎不需要变换。
 
@@ -180,7 +180,7 @@ $$\mathrm{state} \gets \mathrm{reduce}_{x^{128}}\bigl( X_0 \cdot k^8 \oplus X_1 
 
 ### 收尾（`gcmSm4Finish`）
 
-长度块不需要 BSWAP：`MOVQ` 加 `PINSRQ $1` 直接把 **AAD 比特长度放进高 64 位、密文比特长度放进低 64 位**，而规范长度块 $\mathrm{len}(A)_{64} \Vert \mathrm{len}(C)_{64}$（大端）的大端整数恰是 $d_{\mathrm{len}} \cdot x^{64} + p_{\mathrm{len}}$，即 $\rho(c(L))$ 直接就位。最后一次乘法核心之后：
+长度块不需要 BSWAP：`MOVQ` 加 `PINSRQ` 直接把 **AAD 比特长度放进高 64 位、密文比特长度放进低 64 位**。规范长度块是两个 64 位大端整数 $\mathrm{len}(A)$ 与 $\mathrm{len}(C)$ 的拼接，记 $d$ 与 $p$ 分别为 AAD 与密文的比特长度，其大端整数恰是 $d \cdot x^{64} + p$，即 $\rho(c(L))$ 直接就位。最后一次乘法核心之后：
 
 ```asm
 	PSHUFB BSWAP, ACC0     // rho(Y) = BE(字节串) -> 还原字节序
@@ -188,7 +188,7 @@ $$\mathrm{state} \gets \mathrm{reduce}_{x^{128}}\bigl( X_0 \cdot k^8 \oplus X_1 
 	MOVOU ACC0, (tPtr)
 ```
 
-因为 $\rho(Y) = \mathrm{BE}(\text{字节串})$，寄存器里字节序是反的，再一次 PSHUFB BSWAP 就还原成 GHASH 规范字节串（随机 100 例验证），异或 $\mathrm{tagMask} = E_K(J_0)$ 后输出。
+因为 $\rho(Y)$ 就是 GHASH 输出字节串的大端整数读法，寄存器里字节序是反的，再一次 PSHUFB BSWAP 就还原成规范字节串（随机 100 例验证），异或 $\mathrm{tagMask} = E_K(J_0)$ 后输出。
 
 ## POLYVAL：原生世界直通车
 
@@ -251,7 +251,7 @@ ad7fcf0b5169851662672f3c5f95138f
 | 块进入寄存器 | PSHUFB BSWAP（进 $\rho$ 世界） | 小端原样（原生世界） |
 | 域多项式 | 归约常量 $[1, \texttt{0xc2} \ldots 0] = x^{128} \bmod f_P$ | 同左 |
 | 表密钥 | $\rho(K_G) \cdot x = \rho(K_G \cdot x^{-1} \bmod f_G)$ | $H$（special handling 与 "H * 2" 相消） |
-| 步函数 | $\mathrm{mul\_core} = \mathrm{dot}$ | $\mathrm{mul\_core} = \mathrm{dot}$ |
+| 步函数 | `mul_core` $= \mathrm{dot}$ | `mul_core` $= \mathrm{dot}$ |
 | 归约 | 两次 reduceRound（各乘 $x^{-64}$）加折叠 = 除以 $x^{128}$ | 同左 |
 | 8 块优化 | 聚合 Horner， $k^8 \ldots k$ 幂次表 | 同左 |
 | 结果输出 | PSHUFB BSWAP 还原字节串 | 小端原样 |
