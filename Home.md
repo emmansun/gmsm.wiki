@@ -88,6 +88,7 @@
 | 页面 | 内容 |
 | ---- | ---- |
 | [Efficient-Software-Implementations-of-ZUC](Efficient-Software-Implementations-of-ZUC) | ZUC 高效软件实现综述（EEA/EIA） |
+| [ZUC-Seekable-Stream](ZUC-Seekable-Stream) | ZUC 可寻址流（Seekable Stream）的实现与使用 |
 
 ## 后量子密码（PQC）
 
