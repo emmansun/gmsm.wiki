@@ -1,6 +1,6 @@
 # SM4 XTS：存储加密模式的实现与优化
 
-XTS 是磁盘/扇区加密的事实标准工作模式：BitLocker、VeraCrypt、cryptsetup、TCG Opal 自加密盘都用它。gmsm 从 v0.x 起为 SM4 提供了完整的 XTS 支持——包括 IEEE 1619 与 GB/T 17964-2021 两个变体、五个架构的汇编优化，以及一批耐人寻味的历史 bug。本文基于 [cipher/xts.go](https://github.com/emmansun/gmsm/blob/main/cipher/xts.go)、[internal/cipher/xts](https://github.com/emmansun/gmsm/tree/main/internal/cipher/xts) 与 [internal/sm4](https://github.com/emmansun/gmsm/tree/main/internal/sm4) 的当前实现（2026-10），讲清楚标准差异、优化手段、测试体系与踩过的坑。
+XTS 是磁盘/扇区加密的事实标准工作模式：BitLocker、VeraCrypt、cryptsetup、TCG Opal 自加密盘都用它。gmsm 从 v0.20.0 起为 SM4 提供了完整的 XTS 支持——包括 IEEE 1619 与 GB/T 17964-2021 两个变体、五个架构的汇编优化，以及一批耐人寻味的历史 bug。本文基于 [cipher/xts.go](https://github.com/emmansun/gmsm/blob/main/cipher/xts.go)、[internal/cipher/xts](https://github.com/emmansun/gmsm/tree/main/internal/cipher/xts) 与 [internal/sm4](https://github.com/emmansun/gmsm/tree/main/internal/sm4) 的当前实现（2026-10），讲清楚标准差异、优化手段、测试体系与踩过的坑。
 
 > **与官方使用文档的分工**：API 用法、密钥格式、其他工作模式（GCM/HCTR/BC 等）的介绍见 [docs/sm4.md](https://github.com/emmansun/gmsm/blob/main/docs/sm4.md)。本文聚焦 XTS 的**标准背景、实现与优化细节、测试覆盖和已知问题**。
 
