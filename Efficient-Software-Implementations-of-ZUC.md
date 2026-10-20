@@ -45,16 +45,16 @@ print_table(sbox)
 ```
 ## 从AES S盒计算ZUC S1
 参考[aes和sm4s盒复合域实现方法](http://zongyue.top:8090/archives/aes%E5%92%8Csm4s%E7%9B%92%E5%A4%8D%E5%90%88%E5%9F%9F%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95)的做法：  
-$S_{zuc}(x)=L(S_{aes}(Mx)+C$，下面我们尝试进行推导 L, M, C  
+$S_zuc(x)=L(S_aes(Mx)+C)$，下面我们尝试进行推导 L, M, C  
 假设复合域求逆运算为  $f$，则:    
-$S_{aes}(x)=A_{aes}X_{aes}f(X^{-1}_{aes}x) + 0x63$  
+$S_aes(x)=A_aes · X_aes · f(X_aes^{-1} · x) + 0x63$  
 
-$S_{zuc}(x)=A_{zuc}X_{zuc}f(X^{-1}_{zuc}x) + 0x55$  
+$S_zuc(x)=A_zuc · X_zuc · f(X_zuc^{-1} · x) + 0x55$  
 
 得到  
-$L=A_{zuc}X_{zuc}X^{-1}_{aes}A^{-1}{aes} \ $  
+$L=A_zuc · X_zuc · X_aes^{-1} · A_aes^{-1}$  
 
-$M=X_{aes}X^{-1}_{zuc}$  
+$M=X_aes · X_zuc^{-1}$  
 
 $C=L\ 0x63+0x55$  
 
@@ -537,6 +537,13 @@ Low
 	BYTE $0x41; BYTE $0x0F; BYTE $0xA4; BYTE $0xCD; BYTE $0x10 \ // SHLDL(BRC_X2, CX, $16)
 	BYTE $0x41; BYTE $0x0F; BYTE $0xA4; BYTE $0xD6; BYTE $0x10
 ```
+## 延伸：ZUC 包的工程接口
+
+本文聚焦底层优化技术（S 盒生成、SIMD、无进位乘法、多缓冲）。ZUC 包对外的工程能力另见：
+
+* [ZUC-Seekable-Stream](ZUC-Seekable-Stream)：可寻址密钥流 `XORKeyStreamAt`、分桶状态管理与 ChunkedCipher，适合随机读、并行分段等场景；
+* ZUC-GXM/ZUC-MUR 鉴别式加密（GM/T 0001.4-2024）的用法见官方文档 [docs/zuc.md](https://github.com/emmansun/gmsm/blob/main/docs/zuc.md)。
+
 ## 参考：
 
 1. [zuc sbox with aesni](https://gist.github.com/emmansun/ae4677d71c75ff8407d5f5b3a884f5d2), This is the pure golang code to study ZUC implementation with AESENCLAST/AESE instruction.

@@ -27,7 +27,7 @@ GG2等价公式初次见于[Intel® Integrated Performance Primitives Cryptograp
 
 # 验证
 
-|X|Y|Z|$(X \land Y) \lor (X \land Z) \lor (Y \land Z)$ |$(X \land Y) \bigoplus (X \land Z) \bigoplus (Y \land Z)$|$(X \land Y) \lor (\lnot X \land Z)$|$(Y \bigoplus Z) \land X \bigoplus Z$|
+| X | Y | Z | $(X \land Y) \lor (X \land Z) \lor (Y \land Z)$ | $(X \land Y) \bigoplus (X \land Z) \bigoplus (Y \land Z)$ | $(X \land Y) \lor (\lnot X \land Z)$ | $(Y \bigoplus Z) \land X \bigoplus Z$ |
 |----|----|----|----|----|----|----|
 |0|0|0|0|0|0|0|
 |0|0|1|0|0|1|1|
@@ -44,13 +44,13 @@ $GG2(X,Y,Z)$
 = $(X \land Y) \bigoplus (\lnot X \land Z)$  
 = $(\lnot (X \land Y) \land (\lnot X \land Z)) \lor ((X \land Y) \land (\lnot (\lnot X \land Z)))$   
 = $((\lnot X \lor \lnot Y) \land (\lnot X \land Z)) \lor ((X \land Y) \land (X \lor \lnot Z))$  
-= $(\lnot X \land Z) \lor (\lnot X \land \lnot Y \land Z) \lor (X \land Y) \lor (X \land Y \land \lnot Z) $  
+= $(\lnot X \land Z) \lor (\lnot X \land \lnot Y \land Z) \lor (X \land Y) \lor (X \land Y \land \lnot Z)$  
 = $((\lnot X \land Z) \lor (\lnot X \land Z \land \lnot Y)) \lor ((X \land Y) \lor (X \land Y \land \lnot Z))$  
 = $((X \land Y) \land (1 \lor \lnot Z)) \lor ((\lnot X \land Z) \land (1 \lor \lnot Y))$  
 = $(X \land Y) \lor (\lnot X \land Z)$  
 
 $FF2(X, Y, Z) = (X \land Y) \bigoplus (X \land Z) \bigoplus (Y \land Z)$  
-$(X \land Y) \bigoplus (X \land Z) $  
+$(X \land Y) \bigoplus (X \land Z)$  
 = $X \land (Y \bigoplus Z)$  
 = $X \land ((Y \land \lnot Z) \lor (\lnot Y \land Z))$  
 = $(X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)$  
@@ -63,9 +63,8 @@ $\lnot((X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y)) \land (Y \land 
 = $\lnot(X \land Y \land \lnot Z) \land \lnot(X \land Z \land \lnot Y) \land (Y \land Z)$   
 = $(\lnot X \lor \lnot Y \lor Z) \land (\lnot X \lor \lnot Z \lor Y) \land (Y \land Z)$  
 = $(\lnot X \lor (\lnot X \land \lnot Z) \lor (\lnot X \land Y) \lor (\lnot X \land \lnot Y) \lor (\lnot Z \land \lnot Y) \lor (Z \land \lnot X) \lor (Z \land Y)) \land (Y \land Z)$  
-= $(\lnot X \lor (\lnot X \land \lnot Z) \lor (Z \land \lnot X) \lor (\lnot X \land Y) \lor (\lnot X \land \lnot Y) \lor (\lnot Z \land \lnot Y) \lor (Z \land Y)) \land 
-(Y \land Z) $  
-= $(\lnot X \lor ((\lnot X \land \lnot Z) \lor (Z \land \lnot X)) \lor ((\lnot X \land Y) \lor (\lnot X \land \lnot Y)) \lor (\lnot Z \land \lnot Y) \lor (Z \land Y)) \land (Y \land Z) $  
+= $(\lnot X \lor (\lnot X \land \lnot Z) \lor (Z \land \lnot X) \lor (\lnot X \land Y) \lor (\lnot X \land \lnot Y) \lor (\lnot Z \land \lnot Y) \lor (Z \land Y)) \land (Y \land Z)$  
+= $(\lnot X \lor ((\lnot X \land \lnot Z) \lor (Z \land \lnot X)) \lor ((\lnot X \land Y) \lor (\lnot X \land \lnot Y)) \lor (\lnot Z \land \lnot Y) \lor (Z \land Y)) \land (Y \land Z)$  
 = $(\lnot X \lor (\lnot Z \land \lnot Y) \lor (Z \land Y))  \land (Y \land Z)$  
 = $(Y \land Z)$  
 
@@ -78,6 +77,6 @@ $(X \land Y \land \lnot Z) \lor (X \land Z \land \lnot Y) \lor (Y \land Z)$
 = $(X \land Y) \lor (X \land Z) \lor (Y \land Z)$  
 
 相关知识：
-* $A \bigoplus B = (\lnot A \land B) \lor (A \land \lnot B) $
+* $A \bigoplus B = (\lnot A \land B) \lor (A \land \lnot B)$
 * [Boolean algebra](https://en.wikipedia.org/wiki/Boolean_algebra)
 * [布尔代数运算律](https://baike.baidu.com/item/%E5%B8%83%E5%B0%94%E4%BB%A3%E6%95%B0%E8%BF%90%E7%AE%97%E5%BE%8B/22804079)

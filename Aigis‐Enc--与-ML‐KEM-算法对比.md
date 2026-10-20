@@ -1,6 +1,6 @@
 # Aigis-Enc+ 与 ML-KEM 算法对比
 
-> 面向实现的算法级对比笔记，与 [Aigis-Sig+ 与 ML-DSA 算法对比](Aigis-Sig-与-ML-DSA-算法对比) 同系列。数据来源：NGCC harness（[kem-01](https://github.com/ngcc-dev/ngcc-harness/tree/main/kem-01)）对 Aigis-Enc+ 规范与参考实现的逐行核对结果、FIPS 203、以及本库 gmsm/mlkem 的实测数据。
+> 面向实现的算法级对比笔记，与 [Aigis-Sig+ 与 ML-DSA 算法对比](Aigis‐Sig--与-ML‐DSA-算法对比) 同系列。数据来源：NGCC harness（[kem-01](https://github.com/ngcc-dev/ngcc-harness/tree/main/kem-01)）对 Aigis-Enc+ 规范与参考实现的逐行核对结果、FIPS 203、以及本库 gmsm/mlkem 的实测数据。
 >
 > **一句话总结**：Aigis-Enc+ 是"单环大 n、非对称 CBD 噪声、4 倍位复制明文编码"的 Kyber 表亲——q 与 ML-KEM 相同（3329），但 n>256 迫使它放弃完整 NTT、改用部分 NTT + 小环多项式乘法；尺寸上 pk 占优、ct 略亏；参考实现曾带一个致命的 FO 变换缺陷（隐式拒绝分支是死代码，IND-CCA 退化为 IND-CPA），团队已确认修复。
 
@@ -100,7 +100,7 @@ flowchart TB
 
 | 步骤 | ML-KEM (FIPS 203) | Aigis-Enc+ (Alg. 19/20) |
 |---|---|---|
-| 随机消息 | m ←$ B³² | M ←$ B^κ' |
+| 随机消息 | m ← $B^{32}$ | M ← $B^{\kappa'}$ |
 | 密钥/硬币派生 | (K,r) ← G(m‖H(ek)) | (K,ρ') ← H2(M‖H1(pk)) |
 | 加密 | c ← Enc(ek, m, r) | c ← Enc_internal(pk, M, ρ') |
 | 重加密比对 | c′ =? c（常量时间） | c′ =? c（常量时间） |
@@ -204,7 +204,7 @@ flowchart TB
 
 - [NGCC harness kem-01（Aigis-Enc+）](https://github.com/ngcc-dev/ngcc-harness/tree/main/kem-01)：spec PDF、逐行核对报告（含 FO 死代码的完整定位）、KAT、性能与哈希占比实测
 - [FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final)
-- gmsm wiki：[国密PQC进展](https://github.com/emmansun/gmsm/wiki/国密PQC进展)、[Aigis-Sig+ 与 ML-DSA 算法对比](Aigis-Sig-与-ML-DSA-算法对比)
+- gmsm wiki：[国密PQC进展](https://github.com/emmansun/gmsm/wiki/国密PQC进展)、[Aigis-Sig+ 与 ML-DSA 算法对比](Aigis‐Sig--与-ML‐DSA-算法对比)
 - 本库实现：`gmsm/mlkem`（ML-KEM-512/768/1024，多架构 SIMD + 差分测试）
 
 ---

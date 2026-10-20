@@ -11,7 +11,7 @@
 
 在 AMD64 架构下，SM2/SM3 的性能已经和主流 NIST P256 / SHA-256 相差不大（若 AMD64 全面启用 [SHA 指令扩展](https://en.wikipedia.org/wiki/Intel_SHA_extensions)，SM3 与 SHA-256 的差距会显著扩大，参见 [crypto/sha256: add sha-ni implementation](https://github.com/golang/go/commit/1a64574f42b95594cf9c8a12e9ca13d75585429c)）。
 
-而 SM4，以往由于 CPU 指令级别差距，AES 具有明显优势。但随着主流 CPU 开始原生支持 SM4NI 扩展指令集（如项目的 `amd64-sm3sm4ni` 分支），SM4 的硬件加速吞吐量已迎来质的飞跃。
+而 SM4，以往由于 CPU 指令级别差距，AES 具有明显优势。随着 Intel 最新 CPU（Lunar Lake/Arrow Lake、Xeon 6+ Clearwater Forest）开始原生提供 SM4-NI 指令（AMD 尚未跟进），SM4 的硬件加速吞吐量有望迎来质的飞跃；不过 gmsm 中对应的 amd64 实现尚在 [`amd64-sm3sm4ni` 分支](https://github.com/emmansun/gmsm/issues/514)，未合入主分支，arm64 的 SM4-NI 则已合入。
 
 ## 各算法架构优化总表
 
@@ -28,7 +28,7 @@
 **注1**：ppc64x 主要指 ppc64le，因为 ppc64 相对老旧。  
 **注2**：s390x 的 SM9 优化基于现实需求没有实现。  
 **注3**：riscv64 的 SM2 优化需要 Zbb（Bitmanip）、M（Multiply/Divide）。SM3/SM4/ZUC 需要 [RISC-V Cryptography Extension](https://github.com/riscv/riscv-crypto) 指令支持。  
-**注4**：loong64 的 SIMD 支持（LSX/LASX）需要 Go 1.25+，LSX/LASX 支持在 v0.44.0+ 发布（代码实现可参考 [loong64 分支]  (https://github.com/emmansun/gmsm/tree/loong64)）。  
+**注4**：loong64 的 SIMD 支持（LSX/LASX）需要 Go 1.25+，LSX/LASX 支持在 v0.44.0+ 发布（代码实现可参考 [loong64 分支](https://github.com/emmansun/gmsm/tree/loong64)）。  
 **注5**：从 v0.44.0 开始支持 LASX 向量化查表方案，只对 ECB/CBC 解密/CTR 等可并行的模式有效。  
 **注6**：SM3-NI（`Zvksh` `Zvkb`）、SM4-NI（`Zvksed` `Zvkb`）实现，需要 Go 1.27+。  
 **注7**：EEA 需要 `Zvkned`、`Zbb`，EIA 需要 `Zvbc`，都需要 Go 1.27+。  

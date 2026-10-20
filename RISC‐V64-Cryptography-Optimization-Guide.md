@@ -267,7 +267,7 @@ Takeaway: on RISC-V64 the scalar bignum path is ~2–3× more instructions per l
 
 ### ML-DSA (`mldsa/field_riscv64.{go,s}` — `go1.26`)
 
-Covered in detail in [mldsa/README.md](d:/github/gmsm/mldsa/README.md): E32 hi/lo Montgomery kernel with carry fixup, segment-load NTT bottom levels, mask-register MakeHint (`VMSNEVV`+`VMERGEVIM`), branchless UseHint, `VREDMAXUVS` norm, 4/6-bit packing with two-step `VNSRLWX` narrowing + `VSSEG3E8V`, hybrid GPR 18-bit path vs fully-vectorized 20-bit path.
+Covered in detail in [mldsa/README.md](https://github.com/emmansun/gmsm/blob/main/mldsa/README.md): E32 hi/lo Montgomery kernel with carry fixup, segment-load NTT bottom levels, mask-register MakeHint (`VMSNEVV`+`VMERGEVIM`), branchless UseHint, `VREDMAXUVS` norm, 4/6-bit packing with two-step `VNSRLWX` narrowing + `VSSEG3E8V`, hybrid GPR 18-bit path vs fully-vectorized 20-bit path.
 
 ---
 

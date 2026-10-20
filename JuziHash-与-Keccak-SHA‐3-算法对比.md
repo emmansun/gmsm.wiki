@@ -1,6 +1,6 @@
 # JuziHash 与 Keccak/SHA-3 算法对比
 
-> 面向实现的算法级对比笔记，与 [Aigis-Sig+ 与 ML-DSA](Aigis-Sig-与-ML-DSA-算法对比)、[Aigis-Enc+ 与 ML-KEM](Aigis-Enc-与-ML-KEM-算法对比) 同系列。数据来源：NGCC harness（[hash-13](https://github.com/ngcc-dev/ngcc-harness/tree/main/hash-13)）对 JuziHash 规范与参考实现的逐行核对结果、FIPS 202、以及本库/本机实测数据。
+> 面向实现的算法级对比笔记，与 [Aigis-Sig+ 与 ML-DSA](Aigis‐Sig--与-ML‐DSA-算法对比)、[Aigis-Enc+ 与 ML-KEM](Aigis‐Enc--与-ML‐KEM-算法对比) 同系列。数据来源：NGCC harness（[hash-13](https://github.com/ngcc-dev/ngcc-harness/tree/main/hash-13)）对 JuziHash 规范与参考实现的逐行核对结果、FIPS 202、以及本库/本机实测数据。
 >
 > **一句话总结**：JuziHash 与 Keccak 是同一目标（大状态置换哈希）下哲学相反的两条路——Keccak 用"无表、逐位逻辑 + 24 轮冗余"换证明与位切片友好，JuziHash 用"AES 轮函数 + 宽 S 盒 + MILP 宽轨迹论证"换每字节的代数强度；前者有二十年分析史和 XOF 模式，后者有 1024 位内部状态的"命题作文"契合度但零公开分析积累、且目前没有 XOF。
 

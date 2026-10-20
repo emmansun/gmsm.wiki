@@ -1,7 +1,13 @@
-即将推出的Arrow Lake和Lunar Lake处理器系列，将支持SHA512、SM3/SM4以及AVX-VNNI等指令集。
+Lunar Lake 和 Arrow Lake（酷睿 Ultra 200 系列，2024 年 9/10 月上市）率先支持 SM3-NI/SM4-NI 指令（连同 SHA512-NI、AVX-VNNI 等）；随后发布的 Xeon 6+（Clearwater Forest）同样支持，Intel 密码学原语库已针对这些 CPU 提供基于 SM4 新指令的优化路径。
+
+硬件检测位：`CPUID.(EAX=7,ECX=1).EAX[1]` = SM3、`EAX[2]` = SM4。gmsm 的 `internal/deps/cpu` 即按此探测（`X86.HasSM3/HasSM4`）；各 SKU（尤其移动版）是否开放这两位，请以自己机器的实测为准。
+
+参考资料：
 * https://cdrdv2-public.intel.com/819680/architecture-instruction-set-extensions-programming-reference.pdf
+* intel-ipsec-mb 加入 SM3-NI/SM4-NI 支持的两个提交：
 * https://github.com/intel/intel-ipsec-mb/commit/2b7458c8670e4f33789a89a4561d1bf5b11a9b7c
 * https://github.com/intel/intel-ipsec-mb/commit/fae17fa2cc7629e16c98b6390224483e308ae528
+* https://www.intel.cn/content/www/cn/zh/developer/articles/release-notes/cryptography-primitives-library.html
 
 ![image](https://github.com/emmansun/gmsm/assets/7235232/3e74e357-44a6-452d-85c8-704d41a29bd8)
 
@@ -12,6 +18,11 @@
 ## SM4
 [参考模拟实现](https://github.com/emmansun/simd/blob/main/amd64/avx/sm4ni.go). 和ARM64-CE的SM4指令类似。  
 [实现](https://github.com/emmansun/gmsm/blob/amd64-sm3sm4ni/internal/sm4/asm_amd64.s) 
+
+## gmsm 实现现状
+
+* **arm64**：SM3-NI 与 SM4-NI（含 GCM/XTS 的 sm4ni 路径）已合入 main，按 `cpu.ARM64.HasSM3/HasSM4` 自动分发，可用环境变量 `DISABLE_SM3NI=1`、`DISABLE_SM4NI=1` 关闭。
+* **amd64**：VSM3/VSM4 汇编实现在 [amd64-sm3sm4ni 分支](https://github.com/emmansun/gmsm/tree/amd64-sm3sm4ni)（含 SM4-NI XTS 路径），**尚未合入 main**；main 中 `internal/cpuid` 对 amd64 的 `HasSM4` 目前硬编码为 `false`，即使用户 CPU 已暴露 SM4-NI 位，也不会分发到该路径。上面 SM3/SM4 两节的"实现"链接均指向该分支，合入后请更新。
 
 ## 指令
 ```asm
