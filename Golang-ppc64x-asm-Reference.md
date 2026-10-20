@@ -182,3 +182,154 @@ In Go assembly, the `·` symbol is used to denote a global symbol. When you defi
 On the other hand, `mask<>` is a local symbol. Local symbols are only visible within the file they are defined in. You can have a `mask<>` symbol in each assembly file in your program, and they won't conflict with each other because they are not visible outside their own files.
 
 So, the difference comes from the scope of the symbols. Global symbols like ·mask are visible throughout the entire program and must be unique. Local symbols like `mask<>` are only visible within their own file and can be defined in each file without causing conflicts.
+
+# gmsm 中的 ppc64x 实现
+
+以下内容总结自 gmsm 项目 `internal/` 下的实际 ppc64x 汇编实现，作为今后实现其它功能时的参考。实现清单：
+
+| 模块 | 文件 | 核心技术 |
+| --- | --- | --- |
+| bigmod | `bigmod/nat_ppc64x.s` | 标量 64 位乘加：MULLD/MULHDU + ADDC/ADDZE |
+| SM2 | `sm2ec/p256_asm_ppc64le.s` | 256 位 Montgomery 乘法（VMULT 宏）、VSEL 常量时间选择、完整点加/倍点 |
+| SM3 | `sm3/sm3block_ppc64x.s`、`sm3/sm3blocks_ppc64x.s` | 标量轮函数 + 4 块并行向量实现 |
+| SM4 | `sm4/asm_ppc64x.s`、`sm4/aesni_macros_ppc64x.s` | VSBOX 仿射变换 S-box、4/8 块并行、密钥扩展同时生成 enc/dec |
+| SM4-GCM | `sm4/gcm_ppc64x.s` | VPMSUMD GHASH（源自 CRYPTOGAMS ghashp8-ppc.pl） |
+| SM9 | `sm9/bn256/gfp_ppc64x.s`、`sm9/bn256/select_ppc64x.s` | 256 位域乘/域加、常量时间选择 |
+| ZUC | `zuc/asm_ppc64x.s`、`zuc/eia_asm_ppc64x.s` | VSBOX S1、VPERM 位切片 S0、标量 LFSR |
+| XTS | `cipher/xts/xts_ppc64x.s` | GF(2^128) tweak 加倍（VSRAB/VSL + 多项式归约） |
+
+## 条件编译与构建标签
+
+- 文件头：`//go:build (ppc64 || ppc64le) && !purego`；
+- 字节序分支：`#ifdef GOARCH_ppc64le` —— 小端需要额外的字节交换，大端不需要；
+- 处理器代际分支：`#ifdef GOPPC64_power9` —— POWER9 及以上可用 `VMULUWM` 直接算出 32x32 乘积的低 32 位（见下文 VMULT 宏）。
+
+## 32x32→64 位向量乘法：VMULT / VMULT_ADD 宏
+
+s390x 有原生的 `VMLF`/`VMLHF`/`VMALF`/`VMALHF`（按 32 位 lane 乘低/乘高/乘加低/乘加高），ppc64x 没有对应的单一指令，需要用宏拼出来：
+
+```asm
+// VMULT: out_hi:out_low = x1 * x2（按 32 位 lane）
+// VMULEUW/VMULOUW 输出交错布局：偶数 lane 乘积、奇数 lane 乘积
+#define VMULT(x1, x2, out_low, out_hi) \
+	VMULEUW x1, x2, TMP1; \
+	VMULOUW x1, x2, TMP2; \
+	VMRGEW TMP1, TMP2, out_hi; \
+	VMRGOW TMP1, TMP2, out_low
+
+// POWER9+ 优化：VMULUWM 直接给出每 lane 低 32 位，省掉 VMRGOW
+#ifdef GOPPC64_power9
+#define VMULT(x1, x2, out_low, out_hi) \
+	VMULEUW x1, x2, TMP1; \
+	VMULOUW x1, x2, TMP2; \
+	VMRGEW  TMP1, TMP2, out_hi; \
+	VMULUWM x1, x2, out_low
+#endif
+```
+
+注意：`VMULT_ADD`（对应 s390x 的 `VMALF`）里 **不能**用 `VMULUWM` 优化——因为 out_low 是 `(x1×x2 + y×one)` 的低 32 位，而 `VADDUDM` 作用在交错的 `VMULOUW` 布局上，`VMRGOW` 仍然必需。这是把 s390x 代码移植到 ppc64x 时最容易踩的坑。
+
+## 常量时间选择：VSEL
+
+ppc64x 的 SM2 实现大量使用 `VSEL`（47 处）实现常量时间操作：
+
+- `p256NegCond`：按条件取负（P - v 掩码选择）；
+- `p256MovCond`：按条件整体搬运点；
+- `p256Select` / `p256SelectAffine`：从预计算表中常量时间选点，循环 `COUNT` 从 1 到 `LIMIT`，每轮 `VSEL` 覆盖目标寄存器，不依赖分支。
+
+## 字节序与寄存器映射
+
+- **小端加载/存储**：`LXVW4X`/`STXVW4X` 在 ppc64le 上需要配合 `VPERM` 做字内字节交换。惯用做法是把交换掩码封装成宏：
+
+```asm
+#define PPC64X_LXVW4X(RA,RB,VT) \
+	LXVW4X	(RA+RB), VT; \
+	VPERM	VT, VT, ESPERMW, VT
+```
+
+掩码 `ESPERMW` 可以用 `LVSL (R0)(R0)` + `VSPLTISB $7` + `VXOR` 现场构造（见 gcm_ppc64x.s 的 LEMASK），也可以放在 RODATA 常量池。
+
+- **`XXPERMDI $2`**：交换两个 doubleword，用于 64 位粒度的字节序调整；
+- **V 寄存器与 VSX 寄存器的映射**：`Vn` 对应 `VS(n+32)`。某些指令（如 `XXPERMDI`）只接受 VSX 编号，需要 `#define VXL VS32` 这类别名；
+- **GPR ↔ VR 桥接**：ZUC 实现用 `MTVSRD`/`MFVSRD` 在通用寄存器和向量寄存器之间搬运 64 位值（标量 LFSR + 向量 S-box 混合架构）。
+
+## SM4 / ZUC 的 S-box：VSBOX + 仿射变换
+
+SM4 S-box 与 ZUC S1 都通过“仿射变换 ∘ SHA-256 S-box ∘ 仿射变换”实现（与 [SM4-with-AESENCLAST](SM4-with-AESENCLAST) 同一思路）：
+
+```asm
+#define SM4_SBOX(x)          \
+	VPERMXOR M1H, M1L, x, x; \
+	VSBOX x, x;              \
+	VPERMXOR M2H, M2L, x, x
+```
+
+- `VSBOX` 是 POWER10 的 Vector SHA-2 S-Box 指令；
+- `VPERMXOR M1H, M1L, x, x` 相当于 `(x AND M1L) XOR ((~x) AND M1H)`，一条指令完成按位仿射常数选择；
+- ZUC 的 S0 没有 VSBOX 可用，用 nibble 分解 + 三张 `VPERM` 表（P1/P2/P3）实现 GFNI 风格的位切片；
+- 线性层 L1/L2 用 `VRLW` 循环移位实现，移位量用 `VSPLTISW` 灌入——注意 `VSPLTISW` 只有 5 位立即数，n 大于 15 时要拆成多次旋转。
+
+## 多块并行的转置
+
+SM4（4/8 块）和 SM3（4 块）都把多个消息块按“lane = 块号”转置后再并行处理，转置用 `VMRGEW`/`VMRGOW` + `XXPERMDI` 组合：
+
+```asm
+#define TRANSPOSE_MATRIX(T0, T1, T2, T3) \
+	VMRGEW T1, T0, TMP0; \
+	VMRGEW T3, T2, TMP1; \
+	VMRGOW T1, T0, TMP2; \
+	VMRGOW T3, T2, TMP3; \
+	XXPERMDI TMP1, TMP0, $0, T0; \
+	XXPERMDI TMP1, TMP0, $3, T2; \
+	XXPERMDI TMP3, TMP2, $0, T1; \
+	XXPERMDI TMP3, TMP2, $3, T3
+```
+
+配套技巧：
+
+- SM4 轮函数用 `VSPLTW $i` 从轮密钥向量中取第 i 个字，4 块版本每轮做 2 次轮函数（8 块 × 4 轮一组）；
+- 轮密钥窗口用 `VSLDOI $4` 整体左移一个字实现滑动（密钥扩展里 `VSLDOI $4, V4, V4, V4` 同理）；
+- SM4 密钥扩展一次循环同时生成 enc 和 dec 两个方向的轮密钥（dec 侧指针反向步进 + `VPERM` 字序反转）。
+
+## SM3：4 块并行
+
+`sm3blocks_ppc64x.s` 的 `blockMultBy4` 把 4 个消息块的 8 个状态字各放一个向量寄存器（每个 lane 对应一个块）：
+
+- 消息扩展 `MESSAGE_SCHEDULE` 每次算 4 块各自的 W，用 `loadWordByIndex`（`LXVW4X`）从缓存的 W 数组按索引重取；
+- `PROLD` 宏（`VSPLTISW $n` + `VRLW`）实现向量循环移位；
+- 轮函数完全展开：0-11 轮与 16-63 轮分别成宏，12-15 轮先扩展再轮；
+- 对比：s390x 有 `VERLLF` 立即数旋转，一条指令即可，ppc64x 需要两条。
+
+## GHASH（SM4-GCM）
+
+`gcm_ppc64x.s` 移植自 CRYPTOGAMS 的 ghashp8-ppc.pl：
+
+- `VPMSUMD` 是 64 位 lane 的无进位乘法；一个 128 位域乘拆成 XL/XM/XH 三段（Karatsuba），再用两阶段归约（`VPMSUMD XL, XC2` 两次）约掉高 64 位；
+- 多项式常数 0xc2...01 不是从常量池加载，而是用 `VSPLTISB` + `VADDUBM` + `VOR` + `VSLDOI` 现场构造（避免常量池加载对齐问题）；
+- “twisted H”：H 左移一位并与 0xc2 归约位异或，后续归约可以少处理最高位；
+- 预计算乘积表存 H^1..H^4 的 (lo, mid, hi)，输入超过 64 字节走 4 块并行路径；
+- 小端用 LEMASK（`LVSL` 构造）在进出时各做一次 `VPERM`。
+
+## bigmod 标量乘加
+
+`nat_ppc64x.s` 的 `addMulVVW` 是教科书式的 64 位乘加链：
+
+```asm
+MULLD	R5, R14, R10	// x[i]*y 低 64 位
+MULHDU	R5, R14, R11	// 高 64 位（unsigned）
+ADDC	R15, R10		// 加 z[i]，置 XER CA
+ADDZE	R11			// 进位并入高位
+ADDC	R9, R10			// 加累计进位 c
+ADDZE	R15, R9			// 新的 c
+```
+
+- 每次循环展开 4 个 limb；`PCALIGN $16` 对齐循环入口；`CTR` + `BDNZ` 计数循环；
+- 入口按 256/1024/1536/2048 位分别设置展开系数，共用一个 `<>` 本地函数。
+
+## 杂项惯用法
+
+- **向量寄存器复制没有专用指令**，惯用 `VOR a, a, tmp` 当 MOV 用（SM3/SM4/ZUC 代码中大量出现）；
+- `VSLDOI $n` 是字节粒度的向量拼接/移位，充当“跨 lane 移动”的主力；
+- ZUC 的 `SHLDL` 宏（`SLW`+`SRW`+`OR`）弥补 Go 汇编器缺失的指令；
+- `LXVDSX` 把 64 位数加载并复制到向量的高低两半；
+- `NOSPLIT`（叶子函数免栈检查）、`NOPTR+RODATA`（GLOBL 不含指针）是常规配置。
