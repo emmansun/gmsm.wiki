@@ -19,6 +19,7 @@
 - [SM4-with-AESENCLAST](SM4-with-AESENCLAST) — SM4 with AESENCLAST
 - [SM4-with-GFNI](SM4-with-GFNI) — SM4 with GFNI
 - [GCM-for-SM4](GCM-for-SM4) — GCM for SM4
+- [SM4-XTS-存储加密模式](SM4-XTS-存储加密模式) — SM4 XTS (IEEE 1619 / GB/T 17964-2021)
 - [SM4-的-Loong64-向量查表实现解析](SM4-的-Loong64-向量查表实现解析) — SM4 Loong64 Vectorized Table Lookup
 - [sbox-generation](sbox-generation) — S-box Generation
 
